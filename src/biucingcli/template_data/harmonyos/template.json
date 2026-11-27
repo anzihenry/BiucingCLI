@@ -169,6 +169,7 @@
     "open -a \"DevEco Studio\" ."
   ],
   "contracts": [
+    "project-tools",
     "native-tools"
   ],
   "required_entries": [],

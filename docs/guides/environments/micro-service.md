@@ -2,7 +2,7 @@
 title: "微服务团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-27
 ---
 
 <a id="microservice-team-environment-standard"></a>
@@ -33,7 +33,7 @@ Go 提供模块/编译/格式/测试；Gin 或 net/http 提供 HTTP 入口；需
 <a id="environment-and-tool-installation"></a>
 ### 环境与工具安装
 
-macOS Homebrew 安装工作站工具；mise 固定 Go、buf 等 CLI。
+宿主机提供 Docker 引擎与 Compose；开发镜像固定 Go、buf 等 CLI。
 
 <a id="local-orchestration"></a>
 ### 本地编排
@@ -110,7 +110,6 @@ OpenTelemetry 提供 trace/metric 基线；Collector 为开发环境接收导出
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 └── README.md
 ```
@@ -138,7 +137,6 @@ OpenTelemetry 提供 trace/metric 基线；Collector 为开发环境接收导出
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 ├── go.mod
 ├── go.sum
@@ -168,12 +166,12 @@ BiucingCLI 初版 micro-service 选择 B，保持可理解，同时统一区别�
 <a id="scripts"></a>
 ### `scripts/`
 
-bootstrap/健康检查，可调用 brew、mise、buf、go、docker、make；不能成为隐藏的第二构建系统。
+bootstrap/健康检查，可调用 buf、go、docker、make；不能成为隐藏的第二构建系统。
 
 <a id="source-of-truth"></a>
 ## 事实来源
 
-Brewfile 管工具，.mise.toml 管固定运行时/CLI，api/proto/*.proto 管契约，api/buf.yaml/api/buf.gen.yaml 管 lint/生成，go.mod/go.sum 管依赖锁，deploy/compose.yaml 管本地编排，deploy/otel-collector.yaml 管遥测，Makefile 管开发命令。个人别名、临时容器和复制的生成代码不作事实来源。
+Brewfile 管工具，Dockerfile.dev 管固定运行时/CLI，api/proto/*.proto 管契约，api/buf.yaml/api/buf.gen.yaml 管 lint/生成，go.mod/go.sum 管依赖锁，deploy/compose.yaml 管本地编排，deploy/otel-collector.yaml 管遥测，Makefile 管开发命令。个人别名、临时容器和复制的生成代码不作事实来源。
 
 <a id="required-root-files"></a>
 ## 必需根文件
@@ -181,12 +179,12 @@ Brewfile 管工具，.mise.toml 管固定运行时/CLI，api/proto/*.proto 管�
 <a id="brewfile"></a>
 ### `Brewfile`
 
-mise、go、buf、docker、jq；可选 grpcurl、gh。
+可选的 Docker CLI、jq、grpcurl；Docker 引擎与 Compose 需要另外准备。Go 与开发 CLI 安装在镜像内。
 
 <a id="misetoml"></a>
-### `.mise.toml`
+### `Dockerfile.dev`
 
-至少固定 go、buf；其他仅实际需要时添加。
+固定开发容器中的 Go、Buf 和辅助 CLI 版本，不提供宿主机运行时配置。
 
 <a id="makefile"></a>
 ### `Makefile`
@@ -204,7 +202,7 @@ mise、go、buf、docker、jq；可选 grpcurl、gh。
 <a id="first-time-onboarding"></a>
 ### 首次入职
 
-从 Brewfile 安装工具，mise 激活，依次 bootstrap、doctor、proto、test、up。
+启动 Docker 引擎，确认 Compose 可用，依次执行 bootstrap、doctor、proto、test、up。
 
 <a id="daily-development"></a>
 ### 日常开发
@@ -229,4 +227,4 @@ web-service 保持轻量 HTTP 单服务。此文规划的 micro-service 强化�
 <a id="recommendation"></a>
 ## 建议
 
-默认 Go/Protobuf/Buf、Compose、OpenTelemetry、Homebrew/mise/Makefile。初版不直接引入 Kubernetes 循环、未验证契约前的 Dapr/mesh，或多空服务大型 monorepo。推进顺序：环境标准、模板设计、带契约/编排/遥测的单服务 starter、验证 run/up 双路径。
+默认 Go/Protobuf/Buf、Compose、OpenTelemetry、Docker/Makefile。初版不直接引入 Kubernetes 循环、未验证契约前的 Dapr/mesh，或多空服务大型 monorepo。推进顺序：环境标准、模板设计、带契约/编排/遥测的单服务 starter、验证 run/up 双路径。

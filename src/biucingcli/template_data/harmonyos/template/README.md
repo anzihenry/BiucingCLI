@@ -239,3 +239,28 @@ TypeScript compiler for host behavior tests. This does not replace HarmonyOS dev
 `make build-device-tests` builds the `ohosTest` HAP containing real SharedCore integration
 tests. Run `entry/src/ohosTest/ets/test/List.test.ets` from DevEco with a supported connected
 device and valid test signing. Building this package alone does not execute its tests.
+
+## Project tools (mise)
+
+`.mise.toml` declares host runtime and CLI versions. Install mise, review this
+configuration, then run `make tools-install` and `make tools-doctor`.
+`./scripts/tools exec COMMAND [ARG...]` runs from the project root with those
+versions, even in a non-interactive shell. Missing tools fail with an installation
+hint instead of falling back to global tools. For example:
+
+```sh
+make tools-install
+make tools-doctor
+./scripts/tools exec make verify
+```
+
+`mise run bootstrap`, `mise run doctor`, `mise run test`, and `mise run verify`
+activate host tools and delegate to the existing Makefile and platform toolchains.
+Native bootstrap also installs and activates mise when called directly. Regular
+Make targets require an activated environment or `./scripts/tools exec make ...`.
+
+Xcode, Android/DevEco SDKs, Docker, and OS libraries retain their existing setup
+and doctor checks. Java's major version is a compatibility constraint; run
+`mise lock` and commit the resulting lockfile if exact resolved versions are
+required. Keep runtime versions aligned with Dockerfiles and language manifests.
+Do not commit credentials or personal SDK paths to `.mise.toml`.

@@ -2,7 +2,7 @@
 title: "Microservice Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-27
 ---
 
 # Microservice Team Environment Standard
@@ -48,7 +48,7 @@ This standard intentionally starts with a compose-first local workflow instead o
 ### Environment and Tool Installation
 
 - `Homebrew`: workstation tool installation on macOS.
-- `mise`: pin Go, `buf`, and other project CLIs.
+- Docker development images: pin project runtime and CLI versions.
 
 ### Local Orchestration
 
@@ -163,7 +163,6 @@ Use this when one repository owns multiple closely related services.
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 └── README.md
 ```
@@ -190,7 +189,6 @@ Use this when each repository contains one deployable microservice, but every re
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 ├── go.mod
 ├── go.sum
@@ -234,7 +232,7 @@ Contains bootstrap and health-check flows.
 
 Rule:
 
-- scripts may call `brew`, `mise`, `buf`, `go`, `docker`, and repo `make` targets;
+- scripts may call `buf`, `go`, `docker`, and repo `make` targets;
 - scripts should not become a hidden second build system.
 
 ## Source of Truth
@@ -242,7 +240,7 @@ Rule:
 The team should treat these files as canonical:
 
 - `Brewfile`: workstation tool installation.
-- `.mise.toml`: pinned project runtime and CLI versions.
+- `Dockerfile.dev`: pinned development runtime and CLI versions.
 - `api/proto/*.proto`: contract source.
 - `api/buf.yaml` and `api/buf.gen.yaml`: protobuf lint and generation policy.
 - `go.mod` and `go.sum`: service dependency graph and lock state.
@@ -256,27 +254,11 @@ The team should not treat personal shell aliases, ad hoc local containers, or co
 
 ### `Brewfile`
 
-Should include tools such as:
+Optional host utilities such as the Docker CLI, `gh` and `jq`. A running Docker engine and Compose are required separately. Go and development CLIs are installed in the image.
 
-- `mise`
-- `go`
-- `buf`
-- `docker`
-- `jq`
+### `Dockerfile.dev`
 
-Optional:
-
-- `grpcurl`
-- `gh`
-
-### `.mise.toml`
-
-Should pin versions for at least:
-
-- `go`
-- `buf`
-
-Add other tools only when the repo truly depends on them.
+Pins Go and development CLIs in the development image. No host runtime configuration is shipped.
 
 ### `Makefile`
 
@@ -311,7 +293,7 @@ The first version should optimize for clarity over completeness.
 Expected flow:
 
 1. Install workstation tools from `Brewfile`.
-2. Activate pinned runtimes with `mise`.
+2. Start the Docker engine and check Docker Compose availability.
 3. Run `make bootstrap`.
 4. Run `make doctor`.
 5. Run `make proto`.
@@ -361,7 +343,7 @@ For BiucingCLI, the default microservice environment standard should be:
 - `Go + Protobuf + Buf` for service and contract development;
 - `Docker Compose` for local orchestration;
 - `OpenTelemetry` for local observability;
-- `Homebrew + mise + Makefile` for repeatable local setup.
+- `Docker + Compose + Makefile` for repeatable development environments.
 
 Not recommended for version one:
 

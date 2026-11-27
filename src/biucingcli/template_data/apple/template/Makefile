@@ -46,7 +46,7 @@ export TUIST_DEBUG_BUNDLE_SUFFIX
 .PHONY: components-bootstrap components-resolve component-test di-test build-all test-all bootstrap doctor generate release-generate release-identity-check clean build test lint verify format core-build core-test core-swift-test release-doctor archive beta release worktree-info worktree-doctor clean-worktree help
 
 bootstrap:
-	$(TUIST_ENV) WORKTREE_ID=$(WORKTREE_ID) ./scripts/bootstrap
+	WORKTREE_ID=$(WORKTREE_ID) ./scripts/bootstrap
 
 doctor:
 	$(TUIST_ENV) WORKTREE_ID=$(WORKTREE_ID) ./scripts/doctor
@@ -179,3 +179,11 @@ build-all:
 
 test-all:
 	@for platform in ios macos watchos tvos; do $(MAKE) test PLATFORM=$$platform || exit $$?; done
+
+# Host tools are optional for Docker workflows; no shell activation is needed.
+.PHONY: tools-install tools-doctor
+tools-install:
+	./scripts/tools install
+
+tools-doctor:
+	./scripts/tools doctor

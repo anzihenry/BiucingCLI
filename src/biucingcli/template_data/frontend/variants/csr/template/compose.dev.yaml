@@ -1,26 +1,44 @@
 services:
   frontend-dev:
-    build:
+    build: &frontend-build
       context: .
       dockerfile: ${DEV_DOCKERFILE:-Dockerfile.dev}
       args:
+        DEV_UID: ${DEV_UID:-1000}
+        DEV_GID: ${DEV_GID:-1000}
         DEV_BASE_IMAGE: ${DEV_BASE_IMAGE:-node:24.19.0-bookworm}
     working_dir: /workspace
-    command: bash -lc "pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port ${DEV_PORT:-5173} --strictPort"
+    user: node
+    command: ["sleep", "infinity"]
+    depends_on:
+      frontend-init:
+        condition: service_completed_successfully
     environment:
+      BIUCING_DEV_CONTAINER: "1"
+      DEV_PORT: ${DEV_PORT:-5173}
       CHOKIDAR_USEPOLLING: "true"
       PNPM_STORE_DIR: /pnpm-store
       npm_config_store_dir: /pnpm-store
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     ports:
-      - "${DEV_HOST_PORT:-5173}:${DEV_PORT:-5173}"
+      - "127.0.0.1:${DEV_HOST_PORT:-5173}:${DEV_PORT:-5173}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    volumes:
+    volumes: &frontend-volumes
       - .:/workspace
       - frontend-node-modules:/workspace/node_modules
       - frontend-pnpm-store:/pnpm-store
       - frontend-playwright-cache:/ms-playwright
+
+  frontend-init:
+    build: *frontend-build
+    user: root
+    working_dir: /workspace
+    entrypoint: ["sh", "./scripts/init-dev-volumes"]
+    environment:
+      DEV_UID: ${DEV_UID:-1000}
+      DEV_GID: ${DEV_GID:-1000}
+    volumes: *frontend-volumes
 
 volumes:
   frontend-node-modules:

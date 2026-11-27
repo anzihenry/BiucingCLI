@@ -147,6 +147,7 @@
     "open {{PROJECT_NAME}}.xcworkspace"
   ],
   "contracts": [
+    "project-tools",
     "native-tools"
   ],
   "required_entries": [

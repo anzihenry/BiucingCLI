@@ -131,3 +131,11 @@ build-device-tests: components-verify di-shell
 .PHONY: verify-di-types
 verify-di-types: components-verify
 	./scripts/di --test --test-compile
+
+# Host tools are optional for Docker workflows; no shell activation is needed.
+.PHONY: tools-install tools-doctor
+tools-install:
+	./scripts/tools install
+
+tools-doctor:
+	./scripts/tools doctor

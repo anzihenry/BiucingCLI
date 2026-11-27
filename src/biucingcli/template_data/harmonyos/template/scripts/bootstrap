@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ "${1:-}" != --tools-ready ]; then
+  ./scripts/tools install
+  exec ./scripts/tools exec ./scripts/bootstrap --tools-ready
+fi
 
 echo "Installing HarmonyOS project dependencies with ohpm..."
 

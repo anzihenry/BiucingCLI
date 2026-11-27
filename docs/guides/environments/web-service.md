@@ -2,7 +2,7 @@
 title: "Web 服务团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-27
 ---
 
 <a id="web-service-team-environment-standard"></a>
@@ -33,7 +33,7 @@ Go 负责模块/编译/测试/格式；Gin 提供轻量路由中间件；net/htt
 <a id="environment-and-tool-installation"></a>
 ### 环境与工具安装
 
-macOS Homebrew 安装工具；mise 固定/激活 Go 和辅助 CLI。
+宿主机提供 Docker 引擎与 Compose；开发镜像固定 Go 和辅助 CLI。
 
 <a id="dependencies"></a>
 ### 依赖
@@ -74,9 +74,9 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 从 Brewfile 安装工具，不固定项目运行时。
 
 <a id="mise"></a>
-### mise
+### 本机运行时管理器
 
-固定 go 等项目运行时。
+不属于模板支持的开发路径；项目运行时由开发镜像固定。
 
 <a id="makefile"></a>
 ### Makefile
@@ -86,7 +86,7 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 <a id="docker"></a>
 ### Docker
 
-构建可运行、接近生产的镜像，验证仓库配置启动；不替代日常 go test/go run。
+提供开发与运行镜像；日常测试、构建和运行通过 Make/Compose 在容器内执行。
 
 <a id="standard-repository-layout"></a>
 ## 标准仓库布局
@@ -110,7 +110,6 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 │   ├── bootstrap
 │   ├── doctor
 │   └── ci/
-├── .mise.toml
 ├── Brewfile
 ├── Makefile
 ├── go.mod
@@ -145,12 +144,12 @@ HTTP/集成测试；先用 httptest 快速请求响应，再加重型环境。
 <a id="scripts"></a>
 ### `scripts/`
 
-初始化/环境/CI 包装，可调用 brew、mise、go、docker、make；不重复 Makefile 稳定逻辑。
+初始化/环境/CI 包装，可调用 go、docker、make；不重复 Makefile 稳定逻辑。
 
 <a id="source-of-truth"></a>
 ## 事实来源
 
-Brewfile 工具、.mise.toml 运行时、go.mod 图、go.sum 锁、configs/*.yaml 默认配置、Makefile 命令、Dockerfile 打包。个人 shell、全局 Go、临时脚本不作为来源。
+Brewfile 工具、Dockerfile.dev 运行时、go.mod 图、go.sum 锁、configs/*.yaml 默认配置、Makefile 命令、Dockerfile 打包。个人 shell、全局 Go、临时脚本不作为来源。
 
 <a id="required-root-files"></a>
 ## 必需根文件
@@ -158,12 +157,12 @@ Brewfile 工具、.mise.toml 运行时、go.mod 图、go.sum 锁、configs/*.yam
 <a id="brewfile"></a>
 ### `Brewfile`
 
-mise、go、docker、golangci-lint、jq；可选 air、gh。
+可选的 Docker CLI、gh、jq；Docker 引擎与 Compose 需要另外准备。Go 与开发 CLI 安装在镜像内。
 
 <a id="misetoml"></a>
-### `.mise.toml`
+### `Dockerfile.dev`
 
-至少固定 go，其他仅实际依赖时加入。
+固定开发容器中的 Go 和辅助 CLI 版本，不提供宿主机运行时配置。
 
 <a id="makefile-1"></a>
 ### `Makefile`
@@ -173,7 +172,7 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="scriptsbootstrap"></a>
 ### `scripts/bootstrap`
 
-按需安装 Brew，mise 激活，初次/依赖变更时 go mod tidy。
+构建开发镜像，并在开发容器中初始化依赖和缓存目录。
 
 <a id="scriptsdoctor"></a>
 ### `scripts/doctor`
@@ -186,7 +185,7 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="first-time-onboarding"></a>
 ### 首次入职
 
-安装 Brew 工具，mise 激活，bootstrap、test、run。
+启动 Docker 引擎，确认 Compose 可用，依次执行 bootstrap、test、run。
 
 <a id="daily-development"></a>
 ### 日常开发
@@ -196,7 +195,7 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="current-web-service-template-assessment"></a>
 ## 当前 web-service 模板评估
 
-生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、.mise.toml、bootstrap/doctor、开发/运行镜像、verify。示例用户仓储仍在内存。
+生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、bootstrap/doctor、开发/运行镜像、verify。示例用户仓储仍在内存。
 
 布局遵循 [Go 服务模块指导](https://go.dev/doc/modules/layout)，cmd 放命令、internal 放实现。context 传到 service/repository，遵循 [Go 取消指导](https://go.dev/doc/database/cancel-operations)，方便未来数据库/远程调用。YAML 为入库本地默认，CONFIG_FILE、SERVICE_NAME、HTTP_PORT 选择/覆盖运行配置，符合[部署环境配置](https://12factor.net/config)。
 

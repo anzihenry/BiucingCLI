@@ -1,3 +1,27 @@
 [tools]
 java = "{{JAVA_VERSION}}"
 ruby = "3.3.4"
+
+[tasks.bootstrap]
+description = "Run the existing make bootstrap workflow with project tools"
+run = "make bootstrap"
+
+[tasks.doctor]
+description = "Run the existing make doctor workflow with project tools"
+run = "make doctor"
+
+[tasks.lint]
+description = "Run the existing make lint workflow with project tools"
+run = "make lint"
+
+[tasks.test]
+description = "Run the existing make test workflow with project tools"
+run = "make test"
+
+[tasks.build]
+description = "Run the existing make build workflow with project tools"
+run = "make build"
+
+[tasks.verify]
+description = "Run the existing make verify workflow with project tools"
+run = "make verify"

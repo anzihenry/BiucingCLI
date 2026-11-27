@@ -100,7 +100,6 @@ WORKER_RUN_MODE=scheduled WORKER_TICK_INTERVAL_SECONDS=5 make dev
 ## Environment
 
 - `Brewfile`: optional host workstation tool installation
-- `.mise.toml`: pinned Go version for host workflows
 - `Dockerfile.dev`: development image used by Docker Compose
 - `compose.dev.yaml`: local Docker development workflow
 - `scripts/bootstrap`: host-oriented setup helper when you do not use Docker
@@ -162,3 +161,11 @@ The generated project includes:
 - a generated-project test under `tests/worker_test.go`
 
 `make verify` runs the local doctor checks plus `go test ./...` inside Docker.
+
+## Development environment
+
+Use `make bootstrap` and `make verify` with a running Docker engine and Docker
+Compose. Runtime and development CLI versions are managed in Dockerfiles;
+Make/Compose image defaults must stay aligned with them. No host Node.js, Go or
+tool-version manager is required for this workflow. Custom host development is
+outside the template's supported environment contract.

@@ -52,8 +52,9 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 47,
+      "template_file_count": 51,
       "template_top_level_entries": [
+        ".devcontainer",
         ".dockerignore",
         ".env.example",
         ".gitignore",
@@ -91,9 +92,22 @@
       }
     },
     "entries": {
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "5b40f4418431f9d0b7f3ac56586ef2f37aad690dd83e631db178bfdd3fcaaeff",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "5f2bb525da5ca28a91df89adc07b5b800acc17c02cdadbdac6d272ce51762701",
+        "execute_bits": "0o0"
+      },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "8c2fe9b1b0922d0b8a3e3851fd301619d555718a223144b1f13c858464233722",
+        "sha256": "b98744f399f73fe8158bd7ba4273153a2e17f8ded3089a925f63c2fc8c41805d",
         "execute_bits": "0o0"
       },
       ".env.example": {
@@ -103,7 +117,7 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b32a7671dd7589420eb129f516428721087ee10fa6a0a92f1f0aad218b450d3c",
+        "sha256": "1b15248edb54f991fd999d756f252f044ccbb5443b5b87cf5d4d8c2b4c01bc2a",
         "execute_bits": "0o0"
       },
       ".prettierignore": {
@@ -123,22 +137,22 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "9fae45e84ba3239709758d5cf75b91d7b7ffe50b68607c04bb3ad8692049cffb",
+        "sha256": "ae9c42a8d7eea3700d33f787df74e4daa8b43dc8286d05a9cddd9ca4aa861ded",
         "execute_bits": "0o0"
       },
       "Dockerfile.dev.full": {
         "kind": "file",
-        "sha256": "7a81caef1da0cbb58718b46982836a9fbdc034680fcc6ece5f0974c90c1e7fad",
+        "sha256": "0f33eef8ad6e80667024438057b5147453c05a4c33a9a2e0c4c8e38c84ef46fe",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "66ad813bcf5447c57fc9f4bf5d8b2e73ca63382b4bc60e65827b0d240234a999",
+        "sha256": "fe523d8233ae02243e754dd85eff002ae14db81e3da1e686646379e150ff8e7b",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "3fe63b8a905afc3976bc09098f6c779ee2f9fc4a9075ca4b74c6b2500a3730a5",
+        "sha256": "be2bfd0d2d7b6bd4e7f7d738c10cf4b413022d1a8e65446393cf251ae32d72aa",
         "execute_bits": "0o0"
       },
       "THIRD_PARTY_NOTICES.md": {
@@ -239,7 +253,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "358ded6701ca1db9d36d0065c0ef39ef85a8917f481e0728347073c2d12acd37",
+        "sha256": "a8e1a890d9e4a13c1a6ee28eb49aed9f2d8120861abb98cbaeee75f7a40c06de",
         "execute_bits": "0o0"
       },
       "eslint.config.js": {
@@ -305,7 +319,7 @@
       },
       "scripts/browser-smoke-production": {
         "kind": "file",
-        "sha256": "053c203240c47922e0900d34d71f2df25bb3aa0f32fd215a96ad937ded6af16d",
+        "sha256": "267778e1272a10a9e3bed219f88481d8c8092c5f51ece752bc57081d447740d2",
         "execute_bits": "0o111"
       },
       "scripts/check-toolchain.mjs": {
@@ -313,9 +327,19 @@
         "sha256": "b0ba81da9520802212406260d26edf190de9a9ceac74c5a108c48153e934af98",
         "execute_bits": "0o111"
       },
+      "scripts/devcontainer-init": {
+        "kind": "file",
+        "sha256": "153bedd9202c98811d37994dad8059e7414d58362ce47c86bb325d90eabbe756",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "e3c15848fff5e5290bd5a7d207c3f3ffd804de16de2ad146763651e5c3b4f6f1",
+        "sha256": "84a7c7a08a99b1a61d9c9ae3074ea25f5e322dc0ac6b3cba62f267f8ca2ce875",
+        "execute_bits": "0o111"
+      },
+      "scripts/init-dev-volumes": {
+        "kind": "file",
+        "sha256": "d01a045622d9fbd7edf0b59c7116a7a9a8a60b50acc2312e04071497ca04c40b",
         "execute_bits": "0o111"
       },
       "tests": {
@@ -412,8 +436,9 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 57,
+      "template_file_count": 61,
       "template_top_level_entries": [
+        ".devcontainer",
         ".dockerignore",
         ".env.example",
         ".gitignore",
@@ -451,19 +476,32 @@
       }
     },
     "entries": {
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "5b40f4418431f9d0b7f3ac56586ef2f37aad690dd83e631db178bfdd3fcaaeff",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "5f2bb525da5ca28a91df89adc07b5b800acc17c02cdadbdac6d272ce51762701",
+        "execute_bits": "0o0"
+      },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "8c2fe9b1b0922d0b8a3e3851fd301619d555718a223144b1f13c858464233722",
+        "sha256": "b98744f399f73fe8158bd7ba4273153a2e17f8ded3089a925f63c2fc8c41805d",
         "execute_bits": "0o0"
       },
       ".env.example": {
         "kind": "file",
-        "sha256": "12cbd06994bc5cd8b26d072edde8c48b21e61ba462189224e13ed136eabf039b",
+        "sha256": "42dc1715f96bf244e7c81f3abdc38fd1bf86692073488f5836a38e382416a29d",
         "execute_bits": "0o0"
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b32a7671dd7589420eb129f516428721087ee10fa6a0a92f1f0aad218b450d3c",
+        "sha256": "1b15248edb54f991fd999d756f252f044ccbb5443b5b87cf5d4d8c2b4c01bc2a",
         "execute_bits": "0o0"
       },
       ".prettierignore": {
@@ -483,22 +521,22 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "9fae45e84ba3239709758d5cf75b91d7b7ffe50b68607c04bb3ad8692049cffb",
+        "sha256": "ae9c42a8d7eea3700d33f787df74e4daa8b43dc8286d05a9cddd9ca4aa861ded",
         "execute_bits": "0o0"
       },
       "Dockerfile.dev.full": {
         "kind": "file",
-        "sha256": "7a81caef1da0cbb58718b46982836a9fbdc034680fcc6ece5f0974c90c1e7fad",
+        "sha256": "0f33eef8ad6e80667024438057b5147453c05a4c33a9a2e0c4c8e38c84ef46fe",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "0f039505adba4aee03564ffd38c7fd44485bc4dca0b8ba2e7f5255d717bb4917",
+        "sha256": "d02d2c47f6cbc2971bc5131deb520bc9c8ab2596961acf9236a2e74be87326d8",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "8933bac711432b20ca6265bdf44c49e0c06ba3756d33400a4ea59a388c2ed558",
+        "sha256": "559ff0d8aa2e290fbcad9e95579870c0a53d7f92b05462b23cc18a9f98cc88f8",
         "execute_bits": "0o0"
       },
       "THIRD_PARTY_NOTICES.md": {
@@ -639,7 +677,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "51bdc7bf51c64cbdbe27129401e233c194f88a452a12d97f7bf787cb98fef38b",
+        "sha256": "0913762aba3bec4b8588ba82e3be6e07db5cdca7b1b9cbd481d65415f26833f0",
         "execute_bits": "0o0"
       },
       "eslint.config.js": {
@@ -710,7 +748,7 @@
       },
       "scripts/browser-smoke-production": {
         "kind": "file",
-        "sha256": "053c203240c47922e0900d34d71f2df25bb3aa0f32fd215a96ad937ded6af16d",
+        "sha256": "267778e1272a10a9e3bed219f88481d8c8092c5f51ece752bc57081d447740d2",
         "execute_bits": "0o111"
       },
       "scripts/check-toolchain.mjs": {
@@ -718,9 +756,19 @@
         "sha256": "b0ba81da9520802212406260d26edf190de9a9ceac74c5a108c48153e934af98",
         "execute_bits": "0o111"
       },
+      "scripts/devcontainer-init": {
+        "kind": "file",
+        "sha256": "153bedd9202c98811d37994dad8059e7414d58362ce47c86bb325d90eabbe756",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "e3c15848fff5e5290bd5a7d207c3f3ffd804de16de2ad146763651e5c3b4f6f1",
+        "sha256": "84a7c7a08a99b1a61d9c9ae3074ea25f5e322dc0ac6b3cba62f267f8ca2ce875",
+        "execute_bits": "0o111"
+      },
+      "scripts/init-dev-volumes": {
+        "kind": "file",
+        "sha256": "d01a045622d9fbd7edf0b59c7116a7a9a8a60b50acc2312e04071497ca04c40b",
         "execute_bits": "0o111"
       },
       "tests": {
@@ -821,8 +869,9 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 55,
+      "template_file_count": 59,
       "template_top_level_entries": [
+        ".devcontainer",
         ".dockerignore",
         ".env.example",
         ".gitignore",
@@ -860,9 +909,22 @@
       }
     },
     "entries": {
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "5b40f4418431f9d0b7f3ac56586ef2f37aad690dd83e631db178bfdd3fcaaeff",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "5f2bb525da5ca28a91df89adc07b5b800acc17c02cdadbdac6d272ce51762701",
+        "execute_bits": "0o0"
+      },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "8c2fe9b1b0922d0b8a3e3851fd301619d555718a223144b1f13c858464233722",
+        "sha256": "b98744f399f73fe8158bd7ba4273153a2e17f8ded3089a925f63c2fc8c41805d",
         "execute_bits": "0o0"
       },
       ".env.example": {
@@ -872,7 +934,7 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b32a7671dd7589420eb129f516428721087ee10fa6a0a92f1f0aad218b450d3c",
+        "sha256": "1b15248edb54f991fd999d756f252f044ccbb5443b5b87cf5d4d8c2b4c01bc2a",
         "execute_bits": "0o0"
       },
       ".prettierignore": {
@@ -892,22 +954,22 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "9fae45e84ba3239709758d5cf75b91d7b7ffe50b68607c04bb3ad8692049cffb",
+        "sha256": "ae9c42a8d7eea3700d33f787df74e4daa8b43dc8286d05a9cddd9ca4aa861ded",
         "execute_bits": "0o0"
       },
       "Dockerfile.dev.full": {
         "kind": "file",
-        "sha256": "7a81caef1da0cbb58718b46982836a9fbdc034680fcc6ece5f0974c90c1e7fad",
+        "sha256": "0f33eef8ad6e80667024438057b5147453c05a4c33a9a2e0c4c8e38c84ef46fe",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "246ccc693252702c3c83e0289f2bd2c3b8fd851b3652f340d4d1699bc452548b",
+        "sha256": "26ea5ff331293c3a4ebe74274c3e8d19bf262244a69446f229c8eb2ed3a38dc8",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "a380192bb5af8470076ac7112ba37d6f3229610abd8c884333b099da0797e1f6",
+        "sha256": "34d965474e5a9266f3c50be19647ce8ea6b7edcc4220a83c917c980f9b92910e",
         "execute_bits": "0o0"
       },
       "THIRD_PARTY_NOTICES.md": {
@@ -1033,7 +1095,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "fbc3d64a142a0b377de1289e53c60ca18aa895abc6ecce872e8c93d60be40bf3",
+        "sha256": "3c22d1796fe07c760ebb63d74dea60004f5dc72cb86216736526f9dc109fda04",
         "execute_bits": "0o0"
       },
       "eslint.config.js": {
@@ -1094,7 +1156,7 @@
       },
       "scripts/browser-smoke-production": {
         "kind": "file",
-        "sha256": "970b5da797a6b9462862b4ad7aecd28b5066bafee85c5e0ba78a1c4e362eb3c5",
+        "sha256": "907a2f087803abc12870da5437e4950c42579dff25a620688cc0c0bf49830b87",
         "execute_bits": "0o111"
       },
       "scripts/check-toolchain.mjs": {
@@ -1102,9 +1164,19 @@
         "sha256": "b0ba81da9520802212406260d26edf190de9a9ceac74c5a108c48153e934af98",
         "execute_bits": "0o111"
       },
+      "scripts/devcontainer-init": {
+        "kind": "file",
+        "sha256": "153bedd9202c98811d37994dad8059e7414d58362ce47c86bb325d90eabbe756",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "e3c15848fff5e5290bd5a7d207c3f3ffd804de16de2ad146763651e5c3b4f6f1",
+        "sha256": "84a7c7a08a99b1a61d9c9ae3074ea25f5e322dc0ac6b3cba62f267f8ca2ce875",
+        "execute_bits": "0o111"
+      },
+      "scripts/init-dev-volumes": {
+        "kind": "file",
+        "sha256": "d01a045622d9fbd7edf0b59c7116a7a9a8a60b50acc2312e04071497ca04c40b",
         "execute_bits": "0o111"
       },
       "server": {
@@ -1233,13 +1305,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 112,
+      "template_file_count": 111,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -1297,14 +1368,9 @@
         "sha256": "ea0da38ccdd878ea99ea5a98e90641b5dbaf22c22169934292b0e50ce5891189",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8f7f861572a91514660231a8d63ec396cc06f7c418980f8409dffc0ec95ec99e",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "bca78589dc1c0b2c9d082922d98044b11e187a204364878b79463aee1dbe4185",
+        "sha256": "dbc45b34519be39cf270eec37934961e6de70f5243a6d09212165d0d4ad44289",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -1324,7 +1390,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "28d38b44e3a30dc8d8160e12f9042c0f6e093675d1e1726177d80988990354a7",
+        "sha256": "3b25a0ed087826a89374ca070a0e4f67528e8121dab3fb52074fd42b84ef012c",
         "execute_bits": "0o0"
       },
       "api": {
@@ -2022,11 +2088,10 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 21,
+      "template_file_count": 20,
       "template_top_level_entries": [
         ".dockerignore",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -2053,14 +2118,9 @@
         "sha256": "fff8911a39b13b9f252aeb5507743e70487c159691fc9bebe75b5ecb026442b7",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "93a6765b0d67c2c839bfb3c2698287c3a5627931ce0c605ceacf8f63727494b8",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "3bee9037e86b52fdd1b8e9236f2fea4f813759b01280845716e350a783c9720e",
+        "sha256": "bf58c1907f592f8a1a5318b0698eb11f03a4a2f2239b10438ea12310d50e668b",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -2080,7 +2140,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "166dd849aef5c921173c6ac9eabd385151aeb111fceb46941df40d2131a15a80",
+        "sha256": "3163244232feee56d1455e137903a0cc329f386b1d5dcc0ba6cacb86e5477f92",
         "execute_bits": "0o0"
       },
       "cmd": {
@@ -2278,7 +2338,7 @@
         "make test-ui",
         "open -a \"Android Studio\" ."
       ],
-      "template_file_count": 119,
+      "template_file_count": 120,
       "template_top_level_entries": [
         ".editorconfig",
         ".gitignore",
@@ -2319,7 +2379,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "732b8bf108d57cfb36664c46220bcc7accf5e698be1eeb75d44769f8e2637f50",
+        "sha256": "136525add34eb0b37e4d9fd0397b6cf0874917ad76bc6d19cab0d21675e20411",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -2329,12 +2389,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "155c95dc17107f5276741a34b83ab22cbe8dbf6f647a6f22dd61bf8551f69a1b",
+        "sha256": "6785b200b19add1815b6180415625bb5f449d814b99888a34db7f895dc64776d",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "11a2e382cdeb02fa7529ecdc87d3be6b46d04bc3e813e0668453f89695002047",
+        "sha256": "8744e1d083cb58b2847ff1a1579f2529d0fecde8f1c0fa995f8fee6c0feef082",
         "execute_bits": "0o0"
       },
       "app": {
@@ -3011,7 +3071,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "f1c1cd71f3201a040882fd1499e294756b904920e269830437cbdf495f5a84f9",
+        "sha256": "479605443d675dcb1b74e1e18c23c48e85c557b655eb07a170a156bda8366e6a",
         "execute_bits": "0o100"
       },
       "scripts/components": {
@@ -3038,6 +3098,11 @@
         "kind": "file",
         "sha256": "fda0a81492c1e89d52c6e25030f03ac953de97443b58c188bc3646fc776e99ba",
         "execute_bits": "0o100"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
+        "execute_bits": "0o111"
       },
       "scripts/verify-di": {
         "kind": "file",
@@ -3367,7 +3432,7 @@
         "make release-preflight",
         "open -a \"DevEco Studio\" ."
       ],
-      "template_file_count": 95,
+      "template_file_count": 96,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -3398,7 +3463,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "30a256ab18f8f59fd23aa744da0d548e06001b557355c4d6e82fdf11f6ec325d",
+        "sha256": "d34030e1ff201f65f87d6134e2cd3312cc516a47b6bef77a68427e133fde62d5",
         "execute_bits": "0o0"
       },
       "AppScope": {
@@ -3443,12 +3508,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "1169ffa7b4cdcbb6c28bc4f38c75bfc1629fca335e2dd24ffdf3022341568ba3",
+        "sha256": "36c1bf0c34547256c22576b6077db5ed2eeda775bfbe5fcdd83f2c59528f41bc",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "5f3c029b86c58fe9b8ba10f174df7f53e7bd214d7a468241c0f43879e6946a4c",
+        "sha256": "3f32d129da9ae675be76e4e787eaedda7e40024d0a7e0fefb95d4c30be0b5fec",
         "execute_bits": "0o0"
       },
       "build-profile.json5": {
@@ -3927,7 +3992,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "73261d5d2df82f020fd01dffa2d9830a66e1a54d0e60e42804c23ffd36303777",
+        "sha256": "9a0722787377427d136f79dd26b71a736114075df258ad7ba9f88d6c36f1cbee",
         "execute_bits": "0o100"
       },
       "scripts/check-toolchain": {
@@ -3973,6 +4038,11 @@
       "scripts/test-native": {
         "kind": "file",
         "sha256": "fafef125614e97532033fef1f48eea02d9283c8511482ac43d00c6709d2bb1c1",
+        "execute_bits": "0o111"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
         "execute_bits": "0o111"
       },
       "scripts/verify-release-artifact": {
@@ -4136,7 +4206,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 63,
+      "template_file_count": 64,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -4165,7 +4235,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "8bb6adbb58bf9c785877e8c0ea260e58f28f7d88be55bbd5509a1be24cf5df53",
+        "sha256": "8ebe08eeabf491c65e7b81a029bc31035623209488ec30c1f985eefe75f143ab",
         "execute_bits": "0o0"
       },
       ".swiftformat": {
@@ -4424,12 +4494,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "152f27378bd60aeb3ee01c3b2707e920c906c14445cb2cfd034f0f82823c385e",
+        "sha256": "f33a16c0ff0b943a7da0d2afd09c80c2930dd35469c8e9fcc47bdcd39538fbc1",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "1650ccc3fb00e6c4ed49be79d6f2966b06e770e47f58750d1a9aa3c204321183",
+        "sha256": "7f19dcdcb18f860c75aa91a2c72c9e366757416ff64f77091a552982089e1ee2",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -4565,7 +4635,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "4bf10fdfdc393fcd5539fdf756bbc31d6de7d6e0202aea4f96ea4fa2a0cdcfee",
+        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
         "execute_bits": "0o111"
       },
       "scripts/components": {
@@ -4586,6 +4656,11 @@
       "scripts/test-destination": {
         "kind": "file",
         "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "execute_bits": "0o111"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
         "execute_bits": "0o111"
       },
       "scripts/verify-release-identity": {
@@ -4680,7 +4755,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 63,
+      "template_file_count": 64,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -4709,7 +4784,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "8bb6adbb58bf9c785877e8c0ea260e58f28f7d88be55bbd5509a1be24cf5df53",
+        "sha256": "8ebe08eeabf491c65e7b81a029bc31035623209488ec30c1f985eefe75f143ab",
         "execute_bits": "0o0"
       },
       ".swiftformat": {
@@ -4968,12 +5043,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "705e448082ae5f1a6c95991cbb6d03d1ae8bf3deda276839eb0c26ed76809ff8",
+        "sha256": "0853d274fa274337613175ac0112667c372f663de78e9ba1496a25ac9d1a1ef2",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "d958b9a371270019cd97f9e1d55ebf0cf412934a9f9b64d65c4e77864fc470ca",
+        "sha256": "af2c23306f5696f0e7b6a7a14ea2b62775cdf541b4833ddc99735c8cec038eee",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -5109,7 +5184,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "4bf10fdfdc393fcd5539fdf756bbc31d6de7d6e0202aea4f96ea4fa2a0cdcfee",
+        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
         "execute_bits": "0o111"
       },
       "scripts/components": {
@@ -5130,6 +5205,11 @@
       "scripts/test-destination": {
         "kind": "file",
         "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "execute_bits": "0o111"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
         "execute_bits": "0o111"
       },
       "scripts/verify-release-identity": {
@@ -5224,7 +5304,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 63,
+      "template_file_count": 64,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -5253,7 +5333,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "8bb6adbb58bf9c785877e8c0ea260e58f28f7d88be55bbd5509a1be24cf5df53",
+        "sha256": "8ebe08eeabf491c65e7b81a029bc31035623209488ec30c1f985eefe75f143ab",
         "execute_bits": "0o0"
       },
       ".swiftformat": {
@@ -5512,12 +5592,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "8a11927efd00cd16faa3f669fd0f3faf0353373c6c93bd467eb92c6fedae5535",
+        "sha256": "e700ad0c564ae45db2ef147cf494c5d314a00a87b5ab5df0d6d5012fcd7f3c7f",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "3389e3f9fc1250102bc11fdc5baa0724a09a956e541cd83da55bc6f33c94801f",
+        "sha256": "9b0e2c9e8aa188bc2fb9074355cdb9b802362d4f3e1395f51d1d59c258b41b0d",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -5653,7 +5733,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "4bf10fdfdc393fcd5539fdf756bbc31d6de7d6e0202aea4f96ea4fa2a0cdcfee",
+        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
         "execute_bits": "0o111"
       },
       "scripts/components": {
@@ -5674,6 +5754,11 @@
       "scripts/test-destination": {
         "kind": "file",
         "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "execute_bits": "0o111"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
         "execute_bits": "0o111"
       },
       "scripts/verify-release-identity": {
@@ -5768,7 +5853,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 63,
+      "template_file_count": 64,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -5797,7 +5882,7 @@
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "8bb6adbb58bf9c785877e8c0ea260e58f28f7d88be55bbd5509a1be24cf5df53",
+        "sha256": "8ebe08eeabf491c65e7b81a029bc31035623209488ec30c1f985eefe75f143ab",
         "execute_bits": "0o0"
       },
       ".swiftformat": {
@@ -6056,12 +6141,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "c56e03666011b5fc7dbc9725249473c86ea23ac916bc80febfddc7a445d277e6",
+        "sha256": "cdfed69d7a566ed5c392c699a40606e3aa8d05f9b49bd80aced47d8339a17e38",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "4ea48ccfa1c677a74b741c798127bcb2b84d21a6512ab99a15b92677205a3a57",
+        "sha256": "c2149a48a83dfbc7cda43fa32e2f72a2fe6307634a79d64d993ac5806eba60df",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -6197,7 +6282,7 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "4bf10fdfdc393fcd5539fdf756bbc31d6de7d6e0202aea4f96ea4fa2a0cdcfee",
+        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
         "execute_bits": "0o111"
       },
       "scripts/components": {
@@ -6218,6 +6303,11 @@
       "scripts/test-destination": {
         "kind": "file",
         "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "execute_bits": "0o111"
+      },
+      "scripts/tools": {
+        "kind": "file",
+        "sha256": "7a0ef24f91d2494f3306ef4d0a4767b1fb636dc0faccbb826acc7f584c33a528",
         "execute_bits": "0o111"
       },
       "scripts/verify-release-identity": {
@@ -6310,13 +6400,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 115,
+      "template_file_count": 114,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -6374,14 +6463,9 @@
         "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8e3c9ff0c84cad951548a94cc2c181a5adb4f22f8527dcd3fe9c809d7f334b07",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "9a55851ef9ad704684053a2c9c1ba944a4017e2a667998ddcb64c055d46ef986",
+        "sha256": "210fd2b47ce411dbc637f4992c727f7fd85b8ecf8ce5b366bf9941f5db23957d",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -6401,7 +6485,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "d5360eaf4b28c62fa5acb9e9d8fc68fc63952c2fba391f503859a2ff953565b5",
+        "sha256": "9346da566e643449cfa116031b8415861a61ce217ea119ce5171b240464876fa",
         "execute_bits": "0o0"
       },
       "api": {
@@ -7154,13 +7238,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 115,
+      "template_file_count": 114,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -7218,14 +7301,9 @@
         "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8e3c9ff0c84cad951548a94cc2c181a5adb4f22f8527dcd3fe9c809d7f334b07",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "9a55851ef9ad704684053a2c9c1ba944a4017e2a667998ddcb64c055d46ef986",
+        "sha256": "210fd2b47ce411dbc637f4992c727f7fd85b8ecf8ce5b366bf9941f5db23957d",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -7245,7 +7323,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "d17fb1897e04e26fa9ede30f8276de0c0dd68eaf3e685c74827aaee773c36fe5",
+        "sha256": "e00a7d866d8f54f8e7264f03d92c4e9c5dc9f515cca45fbbaf8b9de285eae6c6",
         "execute_bits": "0o0"
       },
       "api": {
@@ -7998,13 +8076,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 115,
+      "template_file_count": 114,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -8062,14 +8139,9 @@
         "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8e3c9ff0c84cad951548a94cc2c181a5adb4f22f8527dcd3fe9c809d7f334b07",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "9a55851ef9ad704684053a2c9c1ba944a4017e2a667998ddcb64c055d46ef986",
+        "sha256": "210fd2b47ce411dbc637f4992c727f7fd85b8ecf8ce5b366bf9941f5db23957d",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -8089,7 +8161,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "7eb4bee2798f87b59fe717ecd5f5679c84952b129a6c1600a6b90029ebdbf27c",
+        "sha256": "efda5eb1a44d1df75d157b32bbb5a6e27ce6ff35023a5a651ade1b060a8896ef",
         "execute_bits": "0o0"
       },
       "api": {
@@ -8842,13 +8914,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 115,
+      "template_file_count": 114,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -8906,14 +8977,9 @@
         "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8e3c9ff0c84cad951548a94cc2c181a5adb4f22f8527dcd3fe9c809d7f334b07",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "9a55851ef9ad704684053a2c9c1ba944a4017e2a667998ddcb64c055d46ef986",
+        "sha256": "210fd2b47ce411dbc637f4992c727f7fd85b8ecf8ce5b366bf9941f5db23957d",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -8933,7 +8999,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "a2a0cfd9b965dc56789db45bb44232187edc091f5ef029596566db4fd458ab0d",
+        "sha256": "12ad872af6517dde4615cb39d43e657cd3c96d4f974069ba7c684cd82b85839f",
         "execute_bits": "0o0"
       },
       "api": {
@@ -9666,13 +9732,12 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 112,
+      "template_file_count": 111,
       "template_top_level_entries": [
         ".air.toml",
         ".dockerignore",
         ".github",
         ".gitignore",
-        ".mise.toml",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -9730,14 +9795,9 @@
         "sha256": "ea0da38ccdd878ea99ea5a98e90641b5dbaf22c22169934292b0e50ce5891189",
         "execute_bits": "0o0"
       },
-      ".mise.toml": {
-        "kind": "file",
-        "sha256": "8f7f861572a91514660231a8d63ec396cc06f7c418980f8409dffc0ec95ec99e",
-        "execute_bits": "0o0"
-      },
       "Brewfile": {
         "kind": "file",
-        "sha256": "bca78589dc1c0b2c9d082922d98044b11e187a204364878b79463aee1dbe4185",
+        "sha256": "dbc45b34519be39cf270eec37934961e6de70f5243a6d09212165d0d4ad44289",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -9757,7 +9817,7 @@
       },
       "README.md": {
         "kind": "file",
-        "sha256": "4aef067f71a2da96f0905f8216eabc49689e87ea8118164f3cf17400a44647ea",
+        "sha256": "136ddfbf2be3f8b14939d13c2a615e048a598026f3292cb7f1c3a65b8cdba243",
         "execute_bits": "0o0"
       },
       "api": {

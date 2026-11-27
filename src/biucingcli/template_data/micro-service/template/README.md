@@ -209,3 +209,11 @@ Micro 开发 Compose 已提供 Collector。Collector/指标端口不映射公网
 ## Kubernetes 参考部署（P5）
 
 [集群部署契约](deploy/kubernetes/README.md)提供 Kustomize、三副本/可选 HPA、独立迁移、发布回退与容量模型；[演练清单](deploy/kubernetes/DRILLS.md)用于实际节点/AZ/数据库切换验收。复用 P4 镜像，Docker 开发流程不变。清单校验不代表高可用已经实测。
+
+## Development environment
+
+Use `make bootstrap` and `make verify` with a running Docker engine and Docker
+Compose. Runtime and development CLI versions are managed in Dockerfiles;
+Make/Compose image defaults must stay aligned with them. No host Node.js, Go or
+tool-version manager is required for this workflow. Custom host development is
+outside the template's supported environment contract.

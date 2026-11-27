@@ -39,6 +39,7 @@ updated: 2026-10-09
 
 - `docker-compose`：`.dockerignore`、`compose.dev.yaml`；
 - `go-backend`：`go.mod`、`go.sum`、`cmd`、`internal`、`configs`、`scripts`；
+- `project-tools`：`.mise.toml`、`scripts/tools`（原生内置模板）；
 - `native-tools`：`.mise.toml`、`scripts`。
 
 `required_entries` 增加模板特定文件/目录。路径必须是规范化相对 POSIX 路径，不允许路径穿越。category 和 tags 是展示元数据，不隐含 Go/原生契约。内置模板有项目规定的最低契约，删除声明是错误，不会移除底层文件检查。必需目录项的 golden 固定迁移前全部检查。

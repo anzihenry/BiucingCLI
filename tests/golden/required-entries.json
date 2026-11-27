@@ -7,7 +7,8 @@
     "gradlew",
     "gradlew.bat",
     "scripts",
-    "scripts/doctor"
+    "scripts/doctor",
+    "scripts/tools"
   ],
   "apple": [
     ".gitignore",
@@ -29,9 +30,12 @@
     "scripts",
     "scripts/components",
     "scripts/doctor",
+    "scripts/tools",
     "scripts/verify-release-identity"
   ],
   "frontend": [
+    ".devcontainer/compose.local.yaml",
+    ".devcontainer/devcontainer.json",
     ".dockerignore",
     ".gitignore",
     "Makefile",
@@ -48,7 +52,9 @@
     "pnpm-workspace.yaml",
     "scripts/browser-smoke-production",
     "scripts/check-toolchain.mjs",
+    "scripts/devcontainer-init",
     "scripts/doctor",
+    "scripts/init-dev-volumes",
     "tests/interactions.ts",
     "tests/production-browser-smoke.spec.ts",
     "vite.preview.config.ts",
@@ -60,7 +66,8 @@
     "Makefile",
     "README.md",
     "scripts",
-    "scripts/doctor"
+    "scripts/doctor",
+    "scripts/tools"
   ],
   "micro-service": [
     ".dockerignore",

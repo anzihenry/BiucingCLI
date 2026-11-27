@@ -152,3 +152,11 @@ verify-all: doctor lint-all test-all build-all components-test core-test
 .PHONY: verify-di
 verify-di:
 	python3 scripts/verify-di
+
+# Host tools are optional for Docker workflows; no shell activation is needed.
+.PHONY: tools-install tools-doctor
+tools-install:
+	./scripts/tools install
+
+tools-doctor:
+	./scripts/tools doctor

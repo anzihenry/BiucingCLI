@@ -1,1 +1,2 @@
-brew "go"
+# Optional host utilities; a running Docker engine is required separately.
+brew "docker"

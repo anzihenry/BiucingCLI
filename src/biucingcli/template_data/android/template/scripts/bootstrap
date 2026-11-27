@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-if command -v brew >/dev/null 2>&1; then
-  brew bundle
-else
-  echo "brew not found; skipping Brewfile install."
+if [ "${1:-}" != --tools-ready ]; then
+  if command -v brew >/dev/null 2>&1; then
+    brew bundle
+  fi
+  ./scripts/tools install
+  exec ./scripts/tools exec ./scripts/bootstrap --tools-ready
 fi
-
-if command -v mise >/dev/null 2>&1; then
-  mise install
-else
-  echo "mise not found; skipping runtime install."
-fi
-
 ./scripts/setup-android-sdk
 ./scripts/doctor

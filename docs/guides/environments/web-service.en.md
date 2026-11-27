@@ -2,7 +2,7 @@
 title: "Web Service Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-27
 ---
 
 # Web Service Team Environment Standard
@@ -46,7 +46,7 @@ This standard intentionally centers on the Go-native toolchain and uses a small 
 ### Environment and Tool Installation
 
 - `Homebrew`: install workstation-level tools on macOS.
-- `mise`: pin and activate the Go version and any supporting CLIs.
+- Docker development images: pin project runtime and CLI versions.
 
 ### Dependencies
 
@@ -120,11 +120,9 @@ Not responsible for:
 
 - pinning per-project runtime versions.
 
-### mise
+### Host runtime managers
 
-Responsible for:
-
-- project-level runtime pinning for tools such as `go`.
+Not part of the supported workflow. Dockerfiles pin project tools inside development containers.
 
 ### Makefile
 
@@ -139,9 +137,7 @@ Responsible for:
 - building a runnable production-like image;
 - verifying that the service can start from repo-managed configuration.
 
-Not responsible for:
-
-- replacing the local `go test` and `go run` loop for everyday development.
+Everyday testing, building and running also execute inside the development container through Make/Compose.
 
 ## Standard Repository Layout
 
@@ -164,7 +160,6 @@ Not responsible for:
 │   ├── bootstrap
 │   ├── doctor
 │   └── ci/
-├── .mise.toml
 ├── Brewfile
 ├── Makefile
 ├── go.mod
@@ -224,7 +219,7 @@ Contains bootstrap, environment checks, and CI wrappers.
 
 Rule:
 
-- scripts may call `brew`, `mise`, `go`, `docker`, and repo `make` targets;
+- scripts may call `go`, `docker`, and repo `make` targets;
 - scripts should not duplicate stable logic already defined in `Makefile`.
 
 ## Source of Truth
@@ -232,7 +227,7 @@ Rule:
 The team should treat these files as the canonical sources of truth:
 
 - `Brewfile`: workstation tools.
-- `.mise.toml`: pinned runtime versions.
+- `Dockerfile.dev`: pinned development runtime and CLI versions.
 - `go.mod`: declared dependency graph.
 - `go.sum`: resolved dependency lock state.
 - `configs/*.yaml`: checked-in local defaults.
@@ -245,26 +240,11 @@ The team should not treat personal shell setup, global Go installs, or ad hoc lo
 
 ### `Brewfile`
 
-Should include tools such as:
+Optional host utilities such as the Docker CLI, `gh` and `jq`. A running Docker engine and Compose are required separately. Go and development CLIs are installed in the image.
 
-- `mise`
-- `go`
-- `docker`
-- `golangci-lint`
-- `jq`
+### `Dockerfile.dev`
 
-Optional:
-
-- `air`
-- `gh`
-
-### `.mise.toml`
-
-Should pin versions for at least:
-
-- `go`
-
-Add other tools only when the repo actually depends on them.
+Pins Go and development CLIs in the development image. No host runtime configuration is shipped.
 
 ### `Makefile`
 
@@ -282,9 +262,8 @@ Should provide a stable interface such as:
 
 Should:
 
-- install Brew dependencies if needed;
-- activate the pinned runtime through `mise`;
-- run `go mod tidy` when the repo is first created or dependencies change.
+- build the development image;
+- initialize dependency/cache directories inside the development container.
 
 ### `scripts/doctor`
 
@@ -302,7 +281,7 @@ Should verify:
 Expected flow:
 
 1. Install workstation tools from `Brewfile`.
-2. Activate pinned runtimes with `mise`.
+2. Start the Docker engine and check Docker Compose availability.
 3. Run `make bootstrap`.
 4. Run `make test`.
 5. Run `make run`.
@@ -321,7 +300,7 @@ Expected flow:
 
 The generated project now includes `cmd/server`, internal config, HTTP handlers,
 services, repositories, response models, YAML defaults, `go.sum`, `Brewfile`,
-`.mise.toml`, bootstrap and doctor scripts, Docker development/runtime images,
+bootstrap and doctor scripts, Docker development/runtime images,
 and `make verify`. The example user repository remains in memory.
 
 The layout follows the [Go server module guidance](https://go.dev/doc/modules/layout):

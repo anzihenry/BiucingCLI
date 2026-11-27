@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+# Run from any working directory without relying on shell activation.
+set -eu
+cd "$(dirname "$0")/.."
+action="${1:-doctor}"
+if [ "$#" -gt 0 ]; then shift; fi
+case "$action" in
+  install|doctor) [ "$#" -eq 0 ] || { echo "Unexpected arguments" >&2; exit 2; } ;;
+  exec) [ "$#" -gt 0 ] || { echo "Usage: ./scripts/tools exec COMMAND [ARG...]" >&2; exit 2; } ;;
+  *) echo "Usage: ./scripts/tools install|doctor|exec COMMAND [ARG...]" >&2; exit 2 ;;
+esac
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise is required for host tools. Install it from https://mise.jdx.dev/getting-started" >&2
+  exit 127
+fi
+if [ "$action" = install ]; then
+  exec mise install
+fi
+# Do not silently fall back to global tools or install during a diagnostic.
+missing="$(mise ls --current --missing --no-header)"
+if [ -n "$missing" ]; then
+  printf '%s\n' "$missing" >&2
+  echo "Missing project tools. Run make tools-install first." >&2
+  exit 1
+fi
+if [ "$action" = doctor ]; then
+  mise ls --current
+  echo "Project tools are installed. Use ./scripts/tools exec COMMAND to activate them."
+else
+  exec mise exec -- "$@"
+fi
