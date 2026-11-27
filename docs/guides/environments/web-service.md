@@ -48,7 +48,7 @@ YAML 保存入库本地默认值；按需环境变量覆盖部署差异。
 <a id="automation"></a>
 ### 自动化
 
-Makefile 提供开发/CI 稳定入口；Docker 提供可重复打包和部署一致性。可后加 golangci-lint、air/reflex；只有演进 protobuf 时才加入 buf。
+Makefile 提供开发/CI 稳定入口；Docker 提供可重复打包和部署一致性。开发镜像已固定 golangci-lint、Air、gopls 和 Delve；Web API 使用 OpenAPI。
 
 <a id="tool-responsibilities"></a>
 ## 工具职责
@@ -190,12 +190,12 @@ Brewfile 工具、Dockerfile.dev 运行时、go.mod 图、go.sum 锁、configs/*
 <a id="daily-development"></a>
 ### 日常开发
 
-明确通过 go get/模块修改更新依赖，go mod tidy 更新 go.sum，test，run 迭代，打包变化时 docker-build。
+在开发容器内明确通过 go get/模块修改更新依赖，go mod tidy 更新 go.sum，test，run 迭代，打包变化时 docker-build。
 
 <a id="current-web-service-template-assessment"></a>
 ## 当前 web-service 模板评估
 
-生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、bootstrap/doctor、开发/运行镜像、verify。示例用户仓储仍在内存。
+生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、bootstrap/doctor、开发/运行镜像、verify。认证会话存入 PostgreSQL，Dex 提供本地 OIDC 登录；不生成业务用户 CRUD。
 
 布局遵循 [Go 服务模块指导](https://go.dev/doc/modules/layout)，cmd 放命令、internal 放实现。context 传到 service/repository，遵循 [Go 取消指导](https://go.dev/doc/database/cancel-operations)，方便未来数据库/远程调用。YAML 为入库本地默认，CONFIG_FILE、SERVICE_NAME、HTTP_PORT 选择/覆盖运行配置，符合[部署环境配置](https://12factor.net/config)。
 
@@ -204,4 +204,27 @@ Brewfile 工具、Dockerfile.dev 运行时、go.mod 图、go.sum 锁、configs/*
 <a id="recommendation"></a>
 ## 建议
 
-保持默认 starter 小。下一步可选真实数据库示例，以具体存储实现迁移、事务、readiness；采集/导出路径确定时增加结构化请求日志和 tracing。这些为扩展点，不是生成基础 HTTP 服务的前提。
+保持默认 starter 小。现有 PostgreSQL、独立迁移、readiness 与 OTel 保持各自职责；后续按业务需求扩展仓储。
+
+
+## 编辑器与命令行共用开发容器
+
+宿主机需要 Docker、Compose 2.24.4+、Git、Bash；Make 为可选入口，不需安装 Go 或 mise。
+`make bootstrap` 构建镜像，以 root 初始化专属 home/缓存卷权限，再由具名非 root
+`developer` 用户将依赖下载到已挂载的 Go Modules 缓存。`app-dev` 常驻，
+宿主机 test/build/verify 通过 exec 复用；容器内同名命令直接执行 Go。
+
+VS Code 选择 Reopen in Container；初始化自动生成忽略入库的
+`.devcontainer/compose.local.yaml`，固定与 CLI 相同的项目名、UID/GID 与端口，
+准备 PostgreSQL、独立迁移任务和 Dex，可选 Redis 仍是独立服务。
+Go 扩展使用镜像内固定的 gopls/Delve。编辑器关闭后容器继续运行。
+
+`make dev` 显式启动 Air；`make dev-stop` 停止 Air 和服务进程，`make logs` 查看日志。
+F5 自动先停止 Air，再由 Delve 启动 API；也可 `make debug` 后选择容器内 Attach。
+调试端口仅监听容器 loopback，不映射宿主机；无需给容器开放额外调试权限。
+结束调试后再执行 dev。数据库、迁移、镜像和 Compose 命令在宿主机执行。
+
+项目按生成目录路径隔离。home、模块、构建和 lint 缓存使用具名卷；源代码 bind mount，
+初始化不递归修改源码所有者。使用一致的非零 LOCAL_UID/LOCAL_GID、
+COMPOSE_PROJECT_NAME、HOST_PORT/IDP_PORT 覆盖启动编辑器和 CLI。
+修改 Dockerfile 后重新 bootstrap 并重新连接编辑器；down 保留数据与缓存。

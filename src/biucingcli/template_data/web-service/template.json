@@ -130,6 +130,12 @@
     "go-backend"
   ],
   "required_entries": [
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/compose.local.yaml",
+    ".vscode/launch.json",
+    ".vscode/tasks.json",
+    "scripts/dev-process",
+    "scripts/devcontainer-config",
     "internal/runtime/server.go",
     "internal/runtime/server_test.go",
     "scripts/verify-container",
