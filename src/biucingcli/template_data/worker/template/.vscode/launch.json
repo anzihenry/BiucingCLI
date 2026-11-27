@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Worker (oneshot)",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "debugAdapter": "dlv-dap",
+      "host": "127.0.0.1",
+      "port": 2345,
+      "preLaunchTask": "Debug Worker (oneshot)",
+      "postDebugTask": "Stop worker"
+    },
+    {
+      "name": "Debug Worker (scheduled)",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "debugAdapter": "dlv-dap",
+      "host": "127.0.0.1",
+      "port": 2345,
+      "preLaunchTask": "Debug Worker (scheduled)",
+      "postDebugTask": "Stop worker"
+    }
+  ]
+}

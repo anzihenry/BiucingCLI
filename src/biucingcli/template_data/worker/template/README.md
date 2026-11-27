@@ -102,8 +102,8 @@ WORKER_RUN_MODE=scheduled WORKER_TICK_INTERVAL_SECONDS=5 make dev
 - `Brewfile`: optional host workstation tool installation
 - `Dockerfile.dev`: development image used by Docker Compose
 - `compose.dev.yaml`: local Docker development workflow
-- `scripts/bootstrap`: host-oriented setup helper when you do not use Docker
-- `scripts/doctor`: local environment checks
+- `scripts/bootstrap`: compatibility wrapper for the container bootstrap command
+- `scripts/doctor`: in-container tool, cache and configuration validation
 
 ## Runtime Packaging
 
@@ -127,29 +127,20 @@ make docker-run WORKER_RUN_MODE=oneshot
 
 The runtime image defaults are:
 
-- `BUILDER_IMAGE=golang:1.26-alpine`
-- `RUNTIME_IMAGE=alpine:3.20`
+- `BUILDER_IMAGE=golang:1.26.8-alpine`
+- `RUNTIME_IMAGE=alpine:3.23.6`
 
-## Worktree Workflow
+## Project isolation
 
-This starter is safe to run from parallel Git worktrees without publishing host ports by default.
+The generated project directory determines the default Compose project and image names.
+Nested projects in the same Git worktree remain independent. Override COMPOSE_PROJECT_NAME,
+DEV_IMAGE/DEV_TAG or IMAGE/TAG when needed. Editor and CLI must use consistent overrides.
+Named home and Go caches are scoped to the Compose project; source is bind-mounted.
+No business or debug ports are published to the host.
 
-```bash
-make worktree-info
-make worktree-doctor
-make worktree-compose-config
-make dev
-make clean-worktree
-```
-
-- `WORKTREE_LABEL` is derived from the worktree directory name for display.
-- `WORKTREE_ID` is derived from the current worktree path by default and can be overridden.
-- `COMPOSE_PROJECT_NAME` defaults to `{{WORKER_NAME}}-$(WORKTREE_ID)`, so Compose containers, networks, and cache volumes stay scoped to the worktree.
-- `DEV_IMAGE` and `IMAGE` default to worktree-specific names so dev/runtime image tags do not overwrite another worktree by default.
-- `GOCACHE` and `GOMODCACHE` stay under the current worktree's `.cache/` directory.
-- The Docker dev workflow mounts Go build and module caches as Compose-scoped volumes, so dependency versions and downloads do not bleed across worktrees.
-- `make worktree-compose-config` renders the current worktree's Compose config without starting containers.
-- `make clean-worktree` removes only the current worktree's Compose containers, networks, and volumes.
+`make worktree-info` reports identity; `make worktree-compose-config` renders Compose.
+`make down`/`make clean` stops containers while preserving caches. Only
+`CONFIRM_DELETE_DATA=yes make clean-worktree` deletes this project's volumes.
 
 ## Validation
 
@@ -160,12 +151,55 @@ The generated project includes:
 - deterministic retry, fixed-delay scheduling, cancellation, and shutdown-timeout tests using an injected clock; they do not sleep to advance worker time
 - a generated-project test under `tests/worker_test.go`
 
-`make verify` runs the local doctor checks plus `go test ./...` inside Docker.
+`make verify` runs in-container doctor, go vet, race-enabled tests and a binary build.
 
 ## Development environment
 
-Use `make bootstrap` and `make verify` with a running Docker engine and Docker
-Compose. Runtime and development CLI versions are managed in Dockerfiles;
-Make/Compose image defaults must stay aligned with them. No host Node.js, Go or
-tool-version manager is required for this workflow. Custom host development is
-outside the template's supported environment contract.
+Host prerequisites are Docker Engine, Compose, Git and Bash. Make is an optional wrapper
+for scripts/task. The development image pins Go 1.26.8, gopls 0.23.0 and Delve 1.27.1.
+The runtime image runs as UID/GID 65532. No host Go or tool-version manager is needed.
+
+`make bootstrap` builds the image, initializes dedicated cache/home volume ownership,
+starts idle app-dev and downloads dependencies into mounted caches. Dependency errors
+fail initialization. The named non-root developer user matches LOCAL_UID/LOCAL_GID
+(defaulting to host IDs; both must be nonzero). Source ownership is never recursively changed.
+Host test/build/verify commands exec into the shared container; inside it they run Go directly.
+Docker availability is checked on the host, not inside the development container.
+
+VS Code **Reopen in Container** uses that same container, with Go language services and
+persistent home/caches. Initialization does not execute the worker. Closing the editor leaves
+app-dev running. After Dockerfile changes rerun bootstrap and reconnect the editor.
+
+### Explicit execution
+
+- `make run`: compile and run in the foreground; scripts/task run preserves the process exit code.
+  GNU Make itself may translate a failed recipe to its own nonzero exit code.
+- `WORKER_RUN_MODE=oneshot make run`: execute one cycle (including configured retries), then exit.
+- `make dev`: compile and launch in the background using the configured mode; inspect `make logs`.
+  The supervisor records its final exit code in .cache/worker.exit.
+- `make dev-stop`: send SIGTERM to the managed process group and wait for exit.
+- Code edits never automatically re-execute tasks. Stop then explicitly run/dev again.
+
+The supervisor compiles a binary and runs it directly, tracks process identity, and holds an
+exclusive lock across compilation, execution and debugging. A second managed run is rejected.
+Debug explicitly stops the current managed task first. Raw Go commands and separate Compose
+projects bypass this development lock; it is not distributed task deduplication.
+
+Scheduled execution waits a fixed delay after each cycle completes; it is not Cron. Context-aware
+tasks must cooperate with cancellation. Compose/runtime stop allowances cover the generated
+shutdown budgets up to 3600 seconds plus a small margin; normal shutdown returns immediately.
+If runtime environment overrides exceed that budget, increase WORKER_CONTAINER_STOP_TIMEOUT_SECONDS.
+Use dev-stop from another terminal to cancel a foreground run. Host scripts/task also forwards
+SIGINT/SIGTERM to the managed worker. No queue, external scheduler or business task is auto-created.
+
+### Debugging
+
+Choose **Debug Worker (oneshot)** or **Debug Worker (scheduled)** inside the container editor.
+The pre-launch task stops the existing worker, compiles a debug binary and starts managed Delve.
+The Go debugger attaches at container loopback 2345; the lock stays held during debugging.
+The post-debug task stops the managed process. No debug port is published to the host.
+Set a breakpoint in internal/task/heartbeat.go to follow execution.
+
+For command-line debugging, set WORKER_RUN_MODE and run `make debug`, then connect with
+`dlv connect 127.0.0.1:2345` inside another container terminal. Stop debugging before restarting dev.
+Run image and Compose lifecycle commands from a host terminal.

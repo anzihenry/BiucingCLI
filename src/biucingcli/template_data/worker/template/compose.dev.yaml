@@ -4,11 +4,19 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       args:
+        LOCAL_UID: ${LOCAL_UID:-1000}
+        LOCAL_GID: ${LOCAL_GID:-1000}
         GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
         GOSUMDB: ${GOSUMDB:-sum.golang.org}
     image: ${DEV_IMAGE:-{{WORKER_NAME}}-dev}:${DEV_TAG:-latest}
-    working_dir: /app
+    user: developer
+    init: true
+    working_dir: /workspace
     environment:
+      BIUCING_DEV_CONTAINER: "1"
+      HOME: /home/developer
+      LOCAL_UID: "${LOCAL_UID:-1000}"
+      LOCAL_GID: "${LOCAL_GID:-1000}"
       CONFIG_FILE: configs/config.json
       WORKER_RUN_MODE: ${WORKER_RUN_MODE:-{{RUN_MODE}}}
       WORKER_TICK_INTERVAL_SECONDS: ${WORKER_TICK_INTERVAL_SECONDS:-{{TICK_INTERVAL_SECONDS}}}
@@ -16,14 +24,17 @@ services:
       WORKER_RETRY_MAX_ATTEMPTS: ${WORKER_RETRY_MAX_ATTEMPTS:-3}
       WORKER_RETRY_INITIAL_BACKOFF_SECONDS: ${WORKER_RETRY_INITIAL_BACKOFF_SECONDS:-1}
       WORKER_RETRY_MAX_BACKOFF_SECONDS: ${WORKER_RETRY_MAX_BACKOFF_SECONDS:-30}
-      GOCACHE: /cache/go-build
-      GOMODCACHE: /cache/go-mod
+      GOCACHE: /workspace/.cache/go-build
+      GOMODCACHE: /workspace/.cache/go-mod
     volumes:
-      - .:/app
-      - worker-go-build-cache:/cache/go-build
-      - worker-go-mod-cache:/cache/go-mod
-    command: sh -lc "go run ./cmd/worker"
+      - .:/workspace
+      - worker-home:/home/developer
+      - worker-go-build-cache:/workspace/.cache/go-build
+      - worker-go-mod-cache:/workspace/.cache/go-mod
+    command: ["sleep", "infinity"]
+    stop_grace_period: ${WORKER_CONTAINER_STOP_TIMEOUT_SECONDS:-3610}s
 
 volumes:
+  worker-home:
   worker-go-build-cache:
   worker-go-mod-cache:

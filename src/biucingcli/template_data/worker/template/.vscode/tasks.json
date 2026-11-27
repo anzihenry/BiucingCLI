@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Debug Worker (oneshot)",
+      "type": "process",
+      "command": "./scripts/task",
+      "args": [
+        "debug"
+      ],
+      "options": {
+        "env": {
+          "WORKER_RUN_MODE": "oneshot"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": [
+        {
+          "owner": "worker-debug",
+          "pattern": {
+            "regexp": "^(.*):(\\d+):(\\d+):\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          },
+          "background": {
+            "activeOnStart": true,
+            "beginsPattern": "^Starting Worker debugger$",
+            "endsPattern": "API server listening at:.*"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Debug Worker (scheduled)",
+      "type": "process",
+      "command": "./scripts/task",
+      "args": [
+        "debug"
+      ],
+      "options": {
+        "env": {
+          "WORKER_RUN_MODE": "scheduled"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": [
+        {
+          "owner": "worker-debug",
+          "pattern": {
+            "regexp": "^(.*):(\\d+):(\\d+):\\s+(.*)$",
+            "file": 1,
+            "line": 2,
+            "column": 3,
+            "message": 4
+          },
+          "background": {
+            "activeOnStart": true,
+            "beginsPattern": "^Starting Worker debugger$",
+            "endsPattern": "API server listening at:.*"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Stop worker",
+      "type": "process",
+      "command": "./scripts/task",
+      "args": [
+        "dev-stop"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

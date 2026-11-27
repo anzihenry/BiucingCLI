@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ "${BIUCING_DEV_CONTAINER:-}" = 1 ]]; then
+  case "${1:-help}" in
+    bootstrap) exec go mod download ;;
+    doctor) exec ./scripts/doctor ;;
+    lint) exec go vet ./... ;;
+    test) exec go test -race ./... ;;
+    verify) ./scripts/doctor; go vet ./...; go test -race ./...; exec go build -o bin/{{WORKER_NAME}} ./cmd/worker ;;
+    build) exec go build -o bin/{{WORKER_NAME}} ./cmd/worker ;;
+    run) exec ./scripts/worker-process run ;;
+    dev) exec ./scripts/worker-process start ;;
+    dev-stop) exec ./scripts/worker-process stop ;;
+    debug) ./scripts/worker-process stop; echo 'Starting Worker debugger'; exec ./scripts/worker-process debug ;;
+    logs) exec tail -n 100 -f .cache/worker.log ;;
+    dev-shell) exec bash ;;
+    help) echo 'Container: bootstrap doctor lint test verify build run dev dev-stop debug logs dev-shell'; exit 0 ;;
+    *) echo 'Run image and Compose commands on the host.' >&2; exit 2 ;;
+  esac
+fi
+root="$(pwd -P)"
+id="$(printf '%s' "$root" | cksum | awk '{print $1}')"
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-{{WORKER_NAME}}-$id}"
+export DEV_IMAGE="${DEV_IMAGE:-$COMPOSE_PROJECT_NAME-dev}" DEV_TAG="${DEV_TAG:-dev}"
+export LOCAL_UID="${LOCAL_UID:-$(id -u)}" LOCAL_GID="${LOCAL_GID:-$(id -g)}"
+compose=(docker compose --project-name "$COMPOSE_PROJECT_NAME" -f compose.dev.yaml)
+run=("${compose[@]}" exec -T)
+for key in CONFIG_FILE WORKER_NAME WORKER_RUN_MODE WORKER_TICK_INTERVAL_SECONDS WORKER_SHUTDOWN_TIMEOUT_SECONDS WORKER_RETRY_MAX_ATTEMPTS WORKER_RETRY_INITIAL_BACKOFF_SECONDS WORKER_RETRY_MAX_BACKOFF_SECONDS; do
+  if declare -p "$key" >/dev/null 2>&1; then export "$key"; run+=(--env "$key"); fi
+done
+run+=(app-dev)
+ensure_dev() {
+  if ! "${compose[@]}" ps --status running --services | grep -qx app-dev; then
+    "${compose[@]}" run --rm --no-deps --user 0 app-dev ./scripts/init-workspace
+    "${compose[@]}" up -d --no-deps app-dev
+  fi
+}
+case "${1:-help}" in
+  bootstrap) "${compose[@]}" build app-dev; "${compose[@]}" run --rm --no-deps --user 0 app-dev ./scripts/init-workspace; "${compose[@]}" up -d --no-deps app-dev; "${run[@]}" ./scripts/task bootstrap ;;
+  editor-bootstrap) ./scripts/devcontainer-config; ensure_dev; "${run[@]}" ./scripts/task bootstrap ;;
+  devcontainer-config) exec ./scripts/devcontainer-config ;;
+  doctor|verify) docker info >/dev/null; ensure_dev; "${run[@]}" ./scripts/task "$1" ;;
+  lint|test|build|dev|dev-stop|logs) ensure_dev; "${run[@]}" ./scripts/task "$1" ;;
+  run|debug)
+    ensure_dev
+    "${run[@]}" ./scripts/task "$1" & foreground=$!
+    interrupted=0
+    trap 'interrupted=1; "${compose[@]}" exec -T app-dev ./scripts/worker-process stop' INT TERM
+    result=0
+    while true; do
+      wait "$foreground" && result=0 || result=$?
+      if [[ "$interrupted" = 1 ]]; then interrupted=0; continue; fi
+      kill -0 "$foreground" 2>/dev/null || break
+    done
+    trap - INT TERM
+    exit "$result" ;;
+  dev-shell) ensure_dev; "${compose[@]}" exec app-dev bash ;;
+  down|clean) "${compose[@]}" down --remove-orphans ;;
+  clean-worktree) [[ "${CONFIRM_DELETE_DATA:-}" = yes ]] || { echo 'Set CONFIRM_DELETE_DATA=yes to remove project caches.' >&2; exit 2; }; "${compose[@]}" down --volumes --remove-orphans ;;
+  worktree-info|worktree-doctor) printf 'Project directory: %s\nCompose project: %s\n' "$root" "$COMPOSE_PROJECT_NAME"; "${compose[@]}" ps ;;
+  worktree-compose-config) "${compose[@]}" config ;;
+  docker-build) docker build --build-arg BUILDER_IMAGE="${BUILDER_IMAGE:-golang:1.26.8-alpine}" --build-arg RUNTIME_IMAGE="${RUNTIME_IMAGE:-alpine:3.23.6}" --build-arg GOPROXY="${GOPROXY:-https://proxy.golang.org,direct}" --build-arg GOSUMDB="${GOSUMDB:-sum.golang.org}" -t "${IMAGE:-$COMPOSE_PROJECT_NAME}:${TAG:-dev}" . ;;
+  docker-run)
+    args=(docker run --rm --init --stop-timeout "${WORKER_CONTAINER_STOP_TIMEOUT_SECONDS:-3610}")
+    for key in WORKER_NAME WORKER_RUN_MODE WORKER_TICK_INTERVAL_SECONDS WORKER_SHUTDOWN_TIMEOUT_SECONDS WORKER_RETRY_MAX_ATTEMPTS WORKER_RETRY_INITIAL_BACKOFF_SECONDS WORKER_RETRY_MAX_BACKOFF_SECONDS; do
+      if declare -p "$key" >/dev/null 2>&1; then export "$key"; args+=(-e "$key"); fi
+    done
+    "${args[@]}" "${IMAGE:-$COMPOSE_PROJECT_NAME}:${TAG:-dev}" ;;
+  help) echo 'Use make or scripts/task: bootstrap doctor lint test verify build run dev dev-stop logs debug dev-shell docker-build docker-run down clean-worktree' ;;
+  *) echo 'Unknown task' >&2; exit 2 ;;
+esac

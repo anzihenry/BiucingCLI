@@ -230,8 +230,12 @@
     "scripts/verify-kubernetes"
   ],
   "worker": [
+    ".devcontainer/compose.local.yaml",
+    ".devcontainer/devcontainer.json",
     ".dockerignore",
     ".gitignore",
+    ".vscode/launch.json",
+    ".vscode/tasks.json",
     "Makefile",
     "README.md",
     "cmd",
@@ -243,6 +247,10 @@
     "internal/runtime/runner.go",
     "internal/runtime/runner_test.go",
     "scripts",
-    "scripts/doctor"
+    "scripts/devcontainer-config",
+    "scripts/doctor",
+    "scripts/init-workspace",
+    "scripts/task",
+    "scripts/worker-process"
   ]
 }

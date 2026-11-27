@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for value in "${LOCAL_UID:-}" "${LOCAL_GID:-}"; do
+  case "$value" in ''|0|*[!0-9]*) echo 'Use non-root LOCAL_UID and LOCAL_GID.' >&2; exit 2;; esac
+done
+mkdir -p .devcontainer
+quote() { printf '%s' "$1" | sed "s/'/''/g"; }
+cat > .devcontainer/compose.local.yaml <<EOF
+# Generated local identity; do not commit.
+name: '$(quote "$COMPOSE_PROJECT_NAME")'
+services:
+  app-dev:
+    build:
+      args:
+        LOCAL_UID: '$LOCAL_UID'
+        LOCAL_GID: '$LOCAL_GID'
+    environment:
+      LOCAL_UID: '$LOCAL_UID'
+      LOCAL_GID: '$LOCAL_GID'
+    image: '$(quote "$DEV_IMAGE"):$DEV_TAG'
+EOF

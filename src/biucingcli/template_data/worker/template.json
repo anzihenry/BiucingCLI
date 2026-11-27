@@ -123,7 +123,15 @@
   ],
   "required_entries": [
     "internal/runtime/runner.go",
-    "internal/runtime/runner_test.go"
+    "internal/runtime/runner_test.go",
+    "scripts/task",
+    "scripts/worker-process",
+    "scripts/init-workspace",
+    "scripts/devcontainer-config",
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/compose.local.yaml",
+    ".vscode/launch.json",
+    ".vscode/tasks.json"
   ],
   "rule": null,
   "derived_outputs": [],

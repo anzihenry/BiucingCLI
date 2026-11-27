@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .cache bin
+pidfile=.cache/worker.pid
+alive() {
+  [[ -f "$pidfile" ]] || return 1
+  read -r pid stamp < "$pidfile"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  [[ "$(awk '{print $22}' "/proc/$pid/stat" 2>/dev/null)" = "$stamp" ]] &&
+    [[ "$(readlink "/proc/$pid/cwd" 2>/dev/null)" = "$PWD" ]]
+}
+case "${1:-run}" in
+  run|debug) exec setsid --wait "$0" execute "$1" ;;
+  start)
+    if alive; then echo 'A worker or debugger is already running. Use make dev-stop first.' >&2; exit 2; fi
+    ack="$(mktemp "$PWD/.cache/start.XXXXXX")"
+    trap 'rm -f "$ack"' EXIT
+    nohup setsid --wait "$0" execute run "$ack" >>.cache/worker.log 2>&1 </dev/null &
+    launcher=$!
+    while [[ ! -s "$ack" ]]; do
+      if ! kill -0 "$launcher" 2>/dev/null; then
+        wait "$launcher" || { cat .cache/worker.log >&2; exit 1; }
+        break
+      fi
+      sleep 0.1
+    done
+    echo 'Worker launched; logs: make logs; last exit code: .cache/worker.exit'
+    ;;
+  stop)
+    exec 8>.cache/worker.lock
+    sent=''
+    until flock -n 8; do
+      if alive && [[ "$sent" != "$pid:$stamp" ]]; then
+        kill -TERM -- "-$pid" 2>/dev/null || true
+        sent="$pid:$stamp"
+      fi
+      sleep 0.1
+    done
+    ;;
+  execute)
+    exec 9>.cache/worker.lock
+    flock -n 9 || { echo 'A worker or debugger is already running. Use make dev-stop first.' >&2; exit 2; }
+    printf '%s %s\n' "$$" "$(awk '{print $22}' /proc/$$/stat)" > "$pidfile"
+    child=''
+    cancelled=0
+    interrupted=0
+    finish() { status=$?; printf '%s\n' "$status" > .cache/worker.exit; rm -f "$pidfile"; }
+    interrupt() { cancelled=1; interrupted=1; if [[ -n "$child" ]]; then kill -TERM "$child" 2>/dev/null || true; fi; }
+    trap finish EXIT
+    trap interrupt INT TERM
+    wait_child() {
+      local result=0
+      while true; do
+        wait "$child" && result=0 || result=$?
+        if [[ "$interrupted" = 1 ]]; then interrupted=0; continue; fi
+        kill -0 "$child" 2>/dev/null || break
+      done
+      return "$result"
+    }
+    flags=()
+    [[ "$2" != debug ]] || flags=(-gcflags='all=-N -l')
+    go build "${flags[@]}" -o bin/worker-active ./cmd/worker & child=$!
+    wait_child
+    [[ "$cancelled" = 0 ]] || exit 0
+    if [[ "$2" = debug ]]; then
+      dlv exec ./bin/worker-active --headless --listen=127.0.0.1:2345 --api-version=2 --accept-multiclient &
+    else
+      ./bin/worker-active &
+    fi
+    child=$!
+    [[ -z "${3:-}" ]] || printf 'ready\n' > "$3"
+    wait_child
+    ;;
+  *) echo 'Use run, start, stop or debug.' >&2; exit 2 ;;
+esac
