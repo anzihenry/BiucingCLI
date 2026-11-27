@@ -2,7 +2,7 @@
 title: "微服务团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 <a id="microservice-team-environment-standard"></a>
@@ -228,3 +228,24 @@ web-service 保持轻量 HTTP 单服务。此文规划的 micro-service 强化�
 ## 建议
 
 默认 Go/Protobuf/Buf、Compose、OpenTelemetry、Docker/Makefile。初版不直接引入 Kubernetes 循环、未验证契约前的 Dapr/mesh，或多空服务大型 monorepo。推进顺序：环境标准、模板设计、带契约/编排/遥测的单服务 starter、验证 run/up 双路径。
+
+
+## 编辑器与命令行统一环境
+
+生成模板提供 Dev Container，宿主机仅需 Docker、Compose 2.24.4+、Git、Bash；Make 为可选包装。
+常驻 app-dev 使用匹配宿主 UID/GID 的具名非 root developer 用户，编辑器/CLI 共享 home、Go/Buf
+缓存。初始化在卷挂载后下载依赖并生成协议代码。宿主命令 exec 进入容器，容器内直接运行工具。
+
+Air 经统一检查脚本先生成协议再编译；固定版本的 Go/gRPC 生成器随镜像安装，不依赖远程 Buf 插件。
+生成先写临时目录，失败保留旧输出，成功按内容同步；生成与编译/测试共用锁，api/gen 不触发热重载。
+
+本地 CA 与叶证书由容器内 OpenSSL 管理；检查密钥匹配、链、身份与有效期，复用健康证书，续签临近
+到期或不完整的叶证书。CA 异常明确失败，不静默替换。续签停止 Air，调试进程需重启；生产 PKI 不变。
+
+VS Code Reopen in Container 自动准备依赖、证书、协议代码及独立配套服务；终端 make dev 启动 Air。
+F5 先停止 Air、生成协议并构建调试二进制，HTTP/gRPC 共用 Delve 且继续执行 mTLS 校验；调试端口仅在
+容器内监听。make debug 支持容器内 Attach。两种入口共用同一配置和非 root 用户。
+
+PostgreSQL/Redis 可选，OTel Collector 保持独立。选择 PostgreSQL 时 dev 先等待数据库并执行独立迁移；
+无数据库时跳过。迁移、集成测试、镜像和 Compose 命令在宿主机运行。HTTP/gRPC 默认随机 loopback
+端口，可用 HOST_HTTP_PORT/HOST_GRPC_PORT 覆盖；编辑器与 CLI 必须使用一致的身份和端口覆盖。

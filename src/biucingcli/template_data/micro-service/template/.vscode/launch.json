@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug API (stop Air first)",
+      "type": "go",
+      "request": "launch",
+      "mode": "exec",
+      "program": "${workspaceFolder}/bin/debug-server",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Prepare debug",
+      "env": {
+        "CONFIG_FILE": "${workspaceFolder}/configs/config.yaml"
+      }
+    },
+    {
+      "name": "Attach to CLI Delve (container only)",
+      "type": "go",
+      "request": "attach",
+      "mode": "remote",
+      "debugAdapter": "dlv-dap",
+      "host": "127.0.0.1",
+      "port": 2345
+    }
+  ]
+}

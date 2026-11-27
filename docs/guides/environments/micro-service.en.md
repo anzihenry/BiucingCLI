@@ -2,7 +2,7 @@
 title: "Microservice Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 
 # Microservice Team Environment Standard
@@ -357,3 +357,30 @@ Recommended rollout:
 2. Add a matching `micro-service` template design doc.
 3. Implement a single-service microservice starter with protobuf, buf, compose, and telemetry scaffolding.
 4. Validate that generated output supports both `make run` and `make up`.
+
+
+## Shared editor and CLI environment
+
+Generated projects include a Dev Container. Hosts need Docker, Compose 2.24.4+, Git and Bash;
+Make is optional. Persistent app-dev runs as named non-root developer with matching host UID/GID.
+Editor and CLI share home and Go/Buf caches; dependencies are downloaded after volumes mount.
+Host commands exec into the container; in-container commands invoke tools directly.
+
+Air generates protocols before compiling through the shared check script. Pinned Go/gRPC
+plugins are installed in the image; generation does not call remote Buf plugins. Temporary
+output preserves existing files on generation failure; successful output is synced by content.
+Generation and compilation/tests share a lock, and generated files do not trigger Air loops.
+
+Container OpenSSL manages local CA/leaves, checking keys, chains, identities and expiration.
+Healthy leaves are reused; incomplete or expiring leaves are renewed. Invalid CA state fails
+without silently replacing trust. Renewal stops Air; restart active debugging afterward.
+Production PKI remains platform-owned.
+
+Reopen in Container initializes dependencies, certificates, protocol code and supporting services.
+Run make dev to start Air. F5 stops Air and builds a debug binary after generation; HTTP/gRPC
+share Delve and retain mTLS. make debug supports container-only Attach; no debug port is published.
+
+PostgreSQL/Redis are optional and OTel Collector stays separate. With PostgreSQL, dev waits for
+readiness and runs a separate migration job first; database=none skips both. Run migration,
+integration, image and Compose tasks on the host. HTTP/gRPC default to random loopback ports;
+use consistent HOST_HTTP_PORT/HOST_GRPC_PORT and project/user overrides for editor and CLI.

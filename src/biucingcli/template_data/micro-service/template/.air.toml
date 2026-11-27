@@ -2,11 +2,11 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/server ./cmd/server"
+cmd = "./scripts/check air-build"
 bin = "./tmp/server"
 send_interrupt = true
 kill_delay = "30s"
-exclude_dir = [".git", ".cache", "bin", "tmp"]
+exclude_dir = [".git", ".cache", "bin", "tmp", "api/gen"]
 include_ext = ["go", "yaml", "proto"]
 
 [log]

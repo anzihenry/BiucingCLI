@@ -15,3 +15,7 @@ backups/
 *.dump
 
 deploy/kubernetes/.render.*/
+
+.devcontainer/compose.local.yaml
+tmp/
+__debug_bin*

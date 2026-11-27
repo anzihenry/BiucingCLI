@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd /workspace
-mkdir -p .cache bin tmp api/gen/go
-chown -R "$LOCAL_UID:$LOCAL_GID" .cache bin tmp api/gen
+for value in "${LOCAL_UID:-}" "${LOCAL_GID:-}"; do
+  case "$value" in ''|0|*[!0-9]*) echo 'LOCAL_UID and LOCAL_GID must be non-root numeric IDs.' >&2; exit 2;; esac
+done
+# Source root is never chowned recursively. Only dedicated cache/home volumes are.
+mkdir -p .cache bin tmp api/gen/go .secrets
+chown "$LOCAL_UID:$LOCAL_GID" .cache bin tmp api/gen api/gen/go .secrets
+for directory in .cache/go-build .cache/go-mod .cache/golangci-lint /home/developer; do
+  mkdir -p "$directory"
+  chown -R "$LOCAL_UID:$LOCAL_GID" "$directory"
+done

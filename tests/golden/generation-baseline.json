@@ -6438,12 +6438,14 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 114,
+      "template_file_count": 121,
       "template_top_level_entries": [
         ".air.toml",
+        ".devcontainer",
         ".dockerignore",
         ".github",
         ".gitignore",
+        ".vscode",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -6467,12 +6469,25 @@
     "entries": {
       ".air.toml": {
         "kind": "file",
-        "sha256": "908e4095efc63f3e83c51d351ba4586ffe29eca74e7a7cd547cdf4fb7fc89e59",
+        "sha256": "d8f6d93f2b7888bda6a3dc4ca7be2beea8ac57cd9c0b89e3198f7873b661f7e6",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "de7b6614a3c212300ba21617adcb96dd8f5882c9662bb525bd868520a61c7c2c",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "2eb5478a53a83fa3ced7184d60ab343cd37ed3f2e94a73bc3a1cdfad76f0bb03",
         "execute_bits": "0o0"
       },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "e8a8934f17834a88ba0589aa8899094247db0636b3f4c6dc147039ea8480ed78",
+        "sha256": "0408f3a8889deef05b82982eb69672ecf5d8576f346167c2c6a288ce37354e81",
         "execute_bits": "0o0"
       },
       ".github": {
@@ -6498,7 +6513,20 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
+        "sha256": "d1a4afd07286468369f9535f776ec7386d20ef81ad13911a00a271abb7227b51",
+        "execute_bits": "0o0"
+      },
+      ".vscode": {
+        "kind": "directory"
+      },
+      ".vscode/launch.json": {
+        "kind": "file",
+        "sha256": "137a9094183f178387237b454aed48e864a76b79456a30674f1a88f3c5672bea",
+        "execute_bits": "0o0"
+      },
+      ".vscode/tasks.json": {
+        "kind": "file",
+        "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -6513,17 +6541,17 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "a366647d22c9612b731ad2ed4d841445cbc8cddbdb68cb8d44eae0e9ade917c8",
+        "sha256": "457c5d21f0103a611d97d6f16c0d628b49de651bbe0cedb45c5938b17693ee44",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "bb031d8670bc688cc3b472c563b44df86c177aa7f685ec0599178e30a50b0b24",
+        "sha256": "2c6f1d5f5766ddd0b9d617e7bed6ec075f235cbceb8d98c1c624e7989fde3faf",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "9346da566e643449cfa116031b8415861a61ce217ea119ce5171b240464876fa",
+        "sha256": "082aeb78f36bf044b131c22c32372deab623cba579d9348d9846a1ce8900dfce",
         "execute_bits": "0o0"
       },
       "api": {
@@ -6553,7 +6581,7 @@
       },
       "api/buf.gen.yaml": {
         "kind": "file",
-        "sha256": "573cd194bc14cbc531a4a2ec30fcbaa2d4c2273aee0198fdc7c359ab089028ff",
+        "sha256": "fe556a62d3921faa32353240b4c0f87eefbf461d7e742800650f31abba0c5b49",
         "execute_bits": "0o0"
       },
       "api/buf.yaml": {
@@ -6604,7 +6632,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "42bdf3d6ea7b93ff39563ae5061a5be5e0ff2ab53b98bcba77175b4de76e6430",
+        "sha256": "606b5cb28c1c616fd22f03cca2a20a30c7ce3129f9f7084cdda13a3b39c84771",
         "execute_bits": "0o0"
       },
       "compose.prod.yaml": {
@@ -7120,7 +7148,7 @@
       },
       "scripts/check": {
         "kind": "file",
-        "sha256": "019f5e460c16e9ed208aa9fd96dcf9efc04afde01ebe1f2300857c26aaf352d1",
+        "sha256": "26525971d31627beb5b8bc8741425945ab243626b18880bd18dfa89d275f4066",
         "execute_bits": "0o111"
       },
       "scripts/database-backup": {
@@ -7128,14 +7156,29 @@
         "sha256": "d3d99f6e2e338f2fae88d1c37357afc5cba9562de7a6eabfb9c8ff1423050fb1",
         "execute_bits": "0o111"
       },
+      "scripts/dev-certs": {
+        "kind": "file",
+        "sha256": "0c0233e515bbda20eb9f0b10795eab678a14b754946303fe0cf2dcb66c8c7395",
+        "execute_bits": "0o111"
+      },
+      "scripts/dev-process": {
+        "kind": "file",
+        "sha256": "bb0fb9e8cb58f9aa4f50c1736837d3aeceaaae04fd332d3f1732049dbc2681ff",
+        "execute_bits": "0o111"
+      },
+      "scripts/devcontainer-config": {
+        "kind": "file",
+        "sha256": "45ca4dfb78dd778a40e4cf716899ce473b482b835e7eb3c142a8e16edb9fb1e5",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "629715ab603790cdfeb80b1a24e19292ed58b6a91c23021c146957ee8033efec",
+        "sha256": "68c365125b283ac4e5fa956eecda3b3cb7a79afd17b58ed25cc8ae8e142bce2c",
         "execute_bits": "0o100"
       },
       "scripts/init-workspace": {
         "kind": "file",
-        "sha256": "8a900dbffa9cfbe5c916ef50420a994aa510ff0b2c7ec36e29ccd8da8dd4ade8",
+        "sha256": "8422465689ed108423c928c8ffca6d486b678603c0568d95ce1c9776fc74d9c4",
         "execute_bits": "0o111"
       },
       "scripts/kube-capacity": {
@@ -7155,7 +7198,7 @@
       },
       "scripts/local-ca": {
         "kind": "file",
-        "sha256": "68a1063a9a416126b6bee97edba6ccd9a597e8cb40d793c4ee7596b026ac2b32",
+        "sha256": "e6d32c1424f9a10cf7f9ed6557b877bd9ef8573898d88fd3e6235ddcacad1341",
         "execute_bits": "0o111"
       },
       "scripts/release": {
@@ -7170,7 +7213,7 @@
       },
       "scripts/task": {
         "kind": "file",
-        "sha256": "9baa9313c857488a137f911087b6dee1fb53cb6b469fde3583fce92dbf4d5cc3",
+        "sha256": "a5d5e72c90097abe975f42cae731194f4a2e7e0c2e9bdc42c0f414b9dfbae734",
         "execute_bits": "0o111"
       },
       "scripts/verify-container": {
@@ -7276,12 +7319,14 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 114,
+      "template_file_count": 121,
       "template_top_level_entries": [
         ".air.toml",
+        ".devcontainer",
         ".dockerignore",
         ".github",
         ".gitignore",
+        ".vscode",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -7305,12 +7350,25 @@
     "entries": {
       ".air.toml": {
         "kind": "file",
-        "sha256": "908e4095efc63f3e83c51d351ba4586ffe29eca74e7a7cd547cdf4fb7fc89e59",
+        "sha256": "d8f6d93f2b7888bda6a3dc4ca7be2beea8ac57cd9c0b89e3198f7873b661f7e6",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "de7b6614a3c212300ba21617adcb96dd8f5882c9662bb525bd868520a61c7c2c",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "2eb5478a53a83fa3ced7184d60ab343cd37ed3f2e94a73bc3a1cdfad76f0bb03",
         "execute_bits": "0o0"
       },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "e8a8934f17834a88ba0589aa8899094247db0636b3f4c6dc147039ea8480ed78",
+        "sha256": "0408f3a8889deef05b82982eb69672ecf5d8576f346167c2c6a288ce37354e81",
         "execute_bits": "0o0"
       },
       ".github": {
@@ -7336,7 +7394,20 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
+        "sha256": "d1a4afd07286468369f9535f776ec7386d20ef81ad13911a00a271abb7227b51",
+        "execute_bits": "0o0"
+      },
+      ".vscode": {
+        "kind": "directory"
+      },
+      ".vscode/launch.json": {
+        "kind": "file",
+        "sha256": "137a9094183f178387237b454aed48e864a76b79456a30674f1a88f3c5672bea",
+        "execute_bits": "0o0"
+      },
+      ".vscode/tasks.json": {
+        "kind": "file",
+        "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -7351,17 +7422,17 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "a366647d22c9612b731ad2ed4d841445cbc8cddbdb68cb8d44eae0e9ade917c8",
+        "sha256": "457c5d21f0103a611d97d6f16c0d628b49de651bbe0cedb45c5938b17693ee44",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "bb031d8670bc688cc3b472c563b44df86c177aa7f685ec0599178e30a50b0b24",
+        "sha256": "2c6f1d5f5766ddd0b9d617e7bed6ec075f235cbceb8d98c1c624e7989fde3faf",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "e00a7d866d8f54f8e7264f03d92c4e9c5dc9f515cca45fbbaf8b9de285eae6c6",
+        "sha256": "69ac43b78c548919e54f839d48601caf0d653b07147ae5635896997afc3dc35e",
         "execute_bits": "0o0"
       },
       "api": {
@@ -7391,7 +7462,7 @@
       },
       "api/buf.gen.yaml": {
         "kind": "file",
-        "sha256": "573cd194bc14cbc531a4a2ec30fcbaa2d4c2273aee0198fdc7c359ab089028ff",
+        "sha256": "fe556a62d3921faa32353240b4c0f87eefbf461d7e742800650f31abba0c5b49",
         "execute_bits": "0o0"
       },
       "api/buf.yaml": {
@@ -7442,7 +7513,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "0066bcf189f02872ed3ac7b35663286347b2144ceb14a11bb689e46abe8820de",
+        "sha256": "5aa652113b399fa61a69898378349dc43ca33b1f813c695a61119a2042d24ff8",
         "execute_bits": "0o0"
       },
       "compose.prod.yaml": {
@@ -7958,7 +8029,7 @@
       },
       "scripts/check": {
         "kind": "file",
-        "sha256": "019f5e460c16e9ed208aa9fd96dcf9efc04afde01ebe1f2300857c26aaf352d1",
+        "sha256": "26525971d31627beb5b8bc8741425945ab243626b18880bd18dfa89d275f4066",
         "execute_bits": "0o111"
       },
       "scripts/database-backup": {
@@ -7966,14 +8037,29 @@
         "sha256": "d3d99f6e2e338f2fae88d1c37357afc5cba9562de7a6eabfb9c8ff1423050fb1",
         "execute_bits": "0o111"
       },
+      "scripts/dev-certs": {
+        "kind": "file",
+        "sha256": "0c0233e515bbda20eb9f0b10795eab678a14b754946303fe0cf2dcb66c8c7395",
+        "execute_bits": "0o111"
+      },
+      "scripts/dev-process": {
+        "kind": "file",
+        "sha256": "bb0fb9e8cb58f9aa4f50c1736837d3aeceaaae04fd332d3f1732049dbc2681ff",
+        "execute_bits": "0o111"
+      },
+      "scripts/devcontainer-config": {
+        "kind": "file",
+        "sha256": "45ca4dfb78dd778a40e4cf716899ce473b482b835e7eb3c142a8e16edb9fb1e5",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "629715ab603790cdfeb80b1a24e19292ed58b6a91c23021c146957ee8033efec",
+        "sha256": "68c365125b283ac4e5fa956eecda3b3cb7a79afd17b58ed25cc8ae8e142bce2c",
         "execute_bits": "0o100"
       },
       "scripts/init-workspace": {
         "kind": "file",
-        "sha256": "8a900dbffa9cfbe5c916ef50420a994aa510ff0b2c7ec36e29ccd8da8dd4ade8",
+        "sha256": "8422465689ed108423c928c8ffca6d486b678603c0568d95ce1c9776fc74d9c4",
         "execute_bits": "0o111"
       },
       "scripts/kube-capacity": {
@@ -7993,7 +8079,7 @@
       },
       "scripts/local-ca": {
         "kind": "file",
-        "sha256": "68a1063a9a416126b6bee97edba6ccd9a597e8cb40d793c4ee7596b026ac2b32",
+        "sha256": "e6d32c1424f9a10cf7f9ed6557b877bd9ef8573898d88fd3e6235ddcacad1341",
         "execute_bits": "0o111"
       },
       "scripts/release": {
@@ -8008,7 +8094,7 @@
       },
       "scripts/task": {
         "kind": "file",
-        "sha256": "9baa9313c857488a137f911087b6dee1fb53cb6b469fde3583fce92dbf4d5cc3",
+        "sha256": "c0e51b60add02b1a77c4dfd80b2b7427d59afdac186f002639fac31bea63681d",
         "execute_bits": "0o111"
       },
       "scripts/verify-container": {
@@ -8114,12 +8200,14 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 114,
+      "template_file_count": 121,
       "template_top_level_entries": [
         ".air.toml",
+        ".devcontainer",
         ".dockerignore",
         ".github",
         ".gitignore",
+        ".vscode",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -8143,12 +8231,25 @@
     "entries": {
       ".air.toml": {
         "kind": "file",
-        "sha256": "908e4095efc63f3e83c51d351ba4586ffe29eca74e7a7cd547cdf4fb7fc89e59",
+        "sha256": "d8f6d93f2b7888bda6a3dc4ca7be2beea8ac57cd9c0b89e3198f7873b661f7e6",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "de7b6614a3c212300ba21617adcb96dd8f5882c9662bb525bd868520a61c7c2c",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "2eb5478a53a83fa3ced7184d60ab343cd37ed3f2e94a73bc3a1cdfad76f0bb03",
         "execute_bits": "0o0"
       },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "e8a8934f17834a88ba0589aa8899094247db0636b3f4c6dc147039ea8480ed78",
+        "sha256": "0408f3a8889deef05b82982eb69672ecf5d8576f346167c2c6a288ce37354e81",
         "execute_bits": "0o0"
       },
       ".github": {
@@ -8174,7 +8275,20 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
+        "sha256": "d1a4afd07286468369f9535f776ec7386d20ef81ad13911a00a271abb7227b51",
+        "execute_bits": "0o0"
+      },
+      ".vscode": {
+        "kind": "directory"
+      },
+      ".vscode/launch.json": {
+        "kind": "file",
+        "sha256": "137a9094183f178387237b454aed48e864a76b79456a30674f1a88f3c5672bea",
+        "execute_bits": "0o0"
+      },
+      ".vscode/tasks.json": {
+        "kind": "file",
+        "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -8189,17 +8303,17 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "a366647d22c9612b731ad2ed4d841445cbc8cddbdb68cb8d44eae0e9ade917c8",
+        "sha256": "457c5d21f0103a611d97d6f16c0d628b49de651bbe0cedb45c5938b17693ee44",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "bb031d8670bc688cc3b472c563b44df86c177aa7f685ec0599178e30a50b0b24",
+        "sha256": "2c6f1d5f5766ddd0b9d617e7bed6ec075f235cbceb8d98c1c624e7989fde3faf",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "efda5eb1a44d1df75d157b32bbb5a6e27ce6ff35023a5a651ade1b060a8896ef",
+        "sha256": "5def9a62ba6b6014c3d1214c3f3d6fe320e6b8c7d693c091a294d0581c031dd2",
         "execute_bits": "0o0"
       },
       "api": {
@@ -8229,7 +8343,7 @@
       },
       "api/buf.gen.yaml": {
         "kind": "file",
-        "sha256": "573cd194bc14cbc531a4a2ec30fcbaa2d4c2273aee0198fdc7c359ab089028ff",
+        "sha256": "fe556a62d3921faa32353240b4c0f87eefbf461d7e742800650f31abba0c5b49",
         "execute_bits": "0o0"
       },
       "api/buf.yaml": {
@@ -8280,7 +8394,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "4e044257d1dc0d27307cf5b4c3bc81985956feb792407da39f5beae295d74fde",
+        "sha256": "f9c38b8630eb520677620d500cf074bf80d65b66a7b3d4504fc07151033477ce",
         "execute_bits": "0o0"
       },
       "compose.prod.yaml": {
@@ -8796,7 +8910,7 @@
       },
       "scripts/check": {
         "kind": "file",
-        "sha256": "019f5e460c16e9ed208aa9fd96dcf9efc04afde01ebe1f2300857c26aaf352d1",
+        "sha256": "26525971d31627beb5b8bc8741425945ab243626b18880bd18dfa89d275f4066",
         "execute_bits": "0o111"
       },
       "scripts/database-backup": {
@@ -8804,14 +8918,29 @@
         "sha256": "d3d99f6e2e338f2fae88d1c37357afc5cba9562de7a6eabfb9c8ff1423050fb1",
         "execute_bits": "0o111"
       },
+      "scripts/dev-certs": {
+        "kind": "file",
+        "sha256": "0c0233e515bbda20eb9f0b10795eab678a14b754946303fe0cf2dcb66c8c7395",
+        "execute_bits": "0o111"
+      },
+      "scripts/dev-process": {
+        "kind": "file",
+        "sha256": "bb0fb9e8cb58f9aa4f50c1736837d3aeceaaae04fd332d3f1732049dbc2681ff",
+        "execute_bits": "0o111"
+      },
+      "scripts/devcontainer-config": {
+        "kind": "file",
+        "sha256": "45ca4dfb78dd778a40e4cf716899ce473b482b835e7eb3c142a8e16edb9fb1e5",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "629715ab603790cdfeb80b1a24e19292ed58b6a91c23021c146957ee8033efec",
+        "sha256": "68c365125b283ac4e5fa956eecda3b3cb7a79afd17b58ed25cc8ae8e142bce2c",
         "execute_bits": "0o100"
       },
       "scripts/init-workspace": {
         "kind": "file",
-        "sha256": "8a900dbffa9cfbe5c916ef50420a994aa510ff0b2c7ec36e29ccd8da8dd4ade8",
+        "sha256": "8422465689ed108423c928c8ffca6d486b678603c0568d95ce1c9776fc74d9c4",
         "execute_bits": "0o111"
       },
       "scripts/kube-capacity": {
@@ -8831,7 +8960,7 @@
       },
       "scripts/local-ca": {
         "kind": "file",
-        "sha256": "68a1063a9a416126b6bee97edba6ccd9a597e8cb40d793c4ee7596b026ac2b32",
+        "sha256": "e6d32c1424f9a10cf7f9ed6557b877bd9ef8573898d88fd3e6235ddcacad1341",
         "execute_bits": "0o111"
       },
       "scripts/release": {
@@ -8846,7 +8975,7 @@
       },
       "scripts/task": {
         "kind": "file",
-        "sha256": "97e95e39d73697625859ef6aa1d90bbbcb135dd3000e3cb1dd55336135f52153",
+        "sha256": "40997676473a4188827bd13b2ff14d8d1c6051a42287df44a5fa7ec737855209",
         "execute_bits": "0o111"
       },
       "scripts/verify-container": {
@@ -8952,12 +9081,14 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 114,
+      "template_file_count": 121,
       "template_top_level_entries": [
         ".air.toml",
+        ".devcontainer",
         ".dockerignore",
         ".github",
         ".gitignore",
+        ".vscode",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -8981,12 +9112,25 @@
     "entries": {
       ".air.toml": {
         "kind": "file",
-        "sha256": "908e4095efc63f3e83c51d351ba4586ffe29eca74e7a7cd547cdf4fb7fc89e59",
+        "sha256": "d8f6d93f2b7888bda6a3dc4ca7be2beea8ac57cd9c0b89e3198f7873b661f7e6",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer": {
+        "kind": "directory"
+      },
+      ".devcontainer/compose.local.yaml": {
+        "kind": "file",
+        "sha256": "de7b6614a3c212300ba21617adcb96dd8f5882c9662bb525bd868520a61c7c2c",
+        "execute_bits": "0o0"
+      },
+      ".devcontainer/devcontainer.json": {
+        "kind": "file",
+        "sha256": "2eb5478a53a83fa3ced7184d60ab343cd37ed3f2e94a73bc3a1cdfad76f0bb03",
         "execute_bits": "0o0"
       },
       ".dockerignore": {
         "kind": "file",
-        "sha256": "e8a8934f17834a88ba0589aa8899094247db0636b3f4c6dc147039ea8480ed78",
+        "sha256": "0408f3a8889deef05b82982eb69672ecf5d8576f346167c2c6a288ce37354e81",
         "execute_bits": "0o0"
       },
       ".github": {
@@ -9012,7 +9156,20 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "b9b1268fed0775571c0da129192f49211ba1087b78f546c0f1d323695d104053",
+        "sha256": "d1a4afd07286468369f9535f776ec7386d20ef81ad13911a00a271abb7227b51",
+        "execute_bits": "0o0"
+      },
+      ".vscode": {
+        "kind": "directory"
+      },
+      ".vscode/launch.json": {
+        "kind": "file",
+        "sha256": "137a9094183f178387237b454aed48e864a76b79456a30674f1a88f3c5672bea",
+        "execute_bits": "0o0"
+      },
+      ".vscode/tasks.json": {
+        "kind": "file",
+        "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -9027,17 +9184,17 @@
       },
       "Dockerfile.dev": {
         "kind": "file",
-        "sha256": "a366647d22c9612b731ad2ed4d841445cbc8cddbdb68cb8d44eae0e9ade917c8",
+        "sha256": "457c5d21f0103a611d97d6f16c0d628b49de651bbe0cedb45c5938b17693ee44",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "bb031d8670bc688cc3b472c563b44df86c177aa7f685ec0599178e30a50b0b24",
+        "sha256": "2c6f1d5f5766ddd0b9d617e7bed6ec075f235cbceb8d98c1c624e7989fde3faf",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "12ad872af6517dde4615cb39d43e657cd3c96d4f974069ba7c684cd82b85839f",
+        "sha256": "9ce2b0dfe8842b16acf1281a94f9689582b0059a4fe3f820368c6ea0cabda98c",
         "execute_bits": "0o0"
       },
       "api": {
@@ -9067,7 +9224,7 @@
       },
       "api/buf.gen.yaml": {
         "kind": "file",
-        "sha256": "573cd194bc14cbc531a4a2ec30fcbaa2d4c2273aee0198fdc7c359ab089028ff",
+        "sha256": "fe556a62d3921faa32353240b4c0f87eefbf461d7e742800650f31abba0c5b49",
         "execute_bits": "0o0"
       },
       "api/buf.yaml": {
@@ -9118,7 +9275,7 @@
       },
       "compose.dev.yaml": {
         "kind": "file",
-        "sha256": "4bb29c93fa6a3eab7b3feaf52c0ad97a59edbb05339bc252a1672dfdbecfd44d",
+        "sha256": "800f20414de1c6988d725be1197c7b641d1ddd87ebe8a6febd253586e759c9e8",
         "execute_bits": "0o0"
       },
       "compose.prod.yaml": {
@@ -9634,7 +9791,7 @@
       },
       "scripts/check": {
         "kind": "file",
-        "sha256": "019f5e460c16e9ed208aa9fd96dcf9efc04afde01ebe1f2300857c26aaf352d1",
+        "sha256": "26525971d31627beb5b8bc8741425945ab243626b18880bd18dfa89d275f4066",
         "execute_bits": "0o111"
       },
       "scripts/database-backup": {
@@ -9642,14 +9799,29 @@
         "sha256": "d3d99f6e2e338f2fae88d1c37357afc5cba9562de7a6eabfb9c8ff1423050fb1",
         "execute_bits": "0o111"
       },
+      "scripts/dev-certs": {
+        "kind": "file",
+        "sha256": "0c0233e515bbda20eb9f0b10795eab678a14b754946303fe0cf2dcb66c8c7395",
+        "execute_bits": "0o111"
+      },
+      "scripts/dev-process": {
+        "kind": "file",
+        "sha256": "bb0fb9e8cb58f9aa4f50c1736837d3aeceaaae04fd332d3f1732049dbc2681ff",
+        "execute_bits": "0o111"
+      },
+      "scripts/devcontainer-config": {
+        "kind": "file",
+        "sha256": "45ca4dfb78dd778a40e4cf716899ce473b482b835e7eb3c142a8e16edb9fb1e5",
+        "execute_bits": "0o111"
+      },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "629715ab603790cdfeb80b1a24e19292ed58b6a91c23021c146957ee8033efec",
+        "sha256": "68c365125b283ac4e5fa956eecda3b3cb7a79afd17b58ed25cc8ae8e142bce2c",
         "execute_bits": "0o100"
       },
       "scripts/init-workspace": {
         "kind": "file",
-        "sha256": "8a900dbffa9cfbe5c916ef50420a994aa510ff0b2c7ec36e29ccd8da8dd4ade8",
+        "sha256": "8422465689ed108423c928c8ffca6d486b678603c0568d95ce1c9776fc74d9c4",
         "execute_bits": "0o111"
       },
       "scripts/kube-capacity": {
@@ -9669,7 +9841,7 @@
       },
       "scripts/local-ca": {
         "kind": "file",
-        "sha256": "68a1063a9a416126b6bee97edba6ccd9a597e8cb40d793c4ee7596b026ac2b32",
+        "sha256": "e6d32c1424f9a10cf7f9ed6557b877bd9ef8573898d88fd3e6235ddcacad1341",
         "execute_bits": "0o111"
       },
       "scripts/release": {
@@ -9684,7 +9856,7 @@
       },
       "scripts/task": {
         "kind": "file",
-        "sha256": "97e95e39d73697625859ef6aa1d90bbbcb135dd3000e3cb1dd55336135f52153",
+        "sha256": "0c9c12cc277c0cd6371efa1243e694066896f6fb580f61ee2e09f29eb1933465",
         "execute_bits": "0o111"
       },
       "scripts/verify-container": {
