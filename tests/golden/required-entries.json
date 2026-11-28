@@ -2,11 +2,15 @@
   "android": [
     ".gitignore",
     ".mise.toml",
+    "Gemfile",
+    "Gemfile.lock",
     "Makefile",
     "README.md",
+    "gradle/environment.gradle.kts",
     "gradlew",
     "gradlew.bat",
     "scripts",
+    "scripts/android-env",
     "scripts/doctor",
     "scripts/tools"
   ],

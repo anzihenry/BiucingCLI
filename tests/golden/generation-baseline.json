@@ -2417,19 +2417,20 @@
       "next_steps": [
         "make bootstrap",
         "make doctor",
-        "make components-bootstrap",
         "make format",
         "make build",
         "make test",
         "make test-ui",
         "open -a \"Android Studio\" ."
       ],
-      "template_file_count": 120,
+      "template_file_count": 124,
       "template_top_level_entries": [
         ".editorconfig",
         ".gitignore",
         ".mise.toml",
         "Brewfile",
+        "Gemfile",
+        "Gemfile.lock",
         "Makefile",
         "README.md",
         "app",
@@ -2460,7 +2461,7 @@
       },
       ".gitignore": {
         "kind": "file",
-        "sha256": "7311d3b50337bc5bf81a4e3af7692792879fb180e2c3fee4e418cf2ddc551bdc",
+        "sha256": "af4054b7188767943e7bdf9a253f47491ae141ad95a42f3dfc61542e9ac5dca3",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
@@ -2470,17 +2471,27 @@
       },
       "Brewfile": {
         "kind": "file",
-        "sha256": "5b6db08fbe449233a6b8450e4ba54401aaf7f8e047a19044fe5c65da3defccb6",
+        "sha256": "a1c65d7a290f070c008f8009added0c406b384c197a0b8c378a2a0984cfbb29e",
+        "execute_bits": "0o0"
+      },
+      "Gemfile": {
+        "kind": "file",
+        "sha256": "7dbc0d8a7c32e4327b9fae2a6d847f800261a9af15ea5b6b314d798b8b0caa72",
+        "execute_bits": "0o0"
+      },
+      "Gemfile.lock": {
+        "kind": "file",
+        "sha256": "314aee7e84616955ffa2f01e18c18e4d78df0dd48287dce4fd43ebab9a62224f",
         "execute_bits": "0o0"
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "6785b200b19add1815b6180415625bb5f449d814b99888a34db7f895dc64776d",
+        "sha256": "c07d15bb7a7dddb78af16608f9e59e204f35ab82366be1e7a80d125bd85187d2",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "8744e1d083cb58b2847ff1a1579f2529d0fecde8f1c0fa995f8fee6c0feef082",
+        "sha256": "0d64934291b31607e99fd1b4bab7fe705e390537b9df6a16bdc12f1e26d7ab59",
         "execute_bits": "0o0"
       },
       "app": {
@@ -2488,7 +2499,7 @@
       },
       "app/build.gradle.kts": {
         "kind": "file",
-        "sha256": "7b938d3de697fbb3038d73df0a584976d42370ba79c5ecccc5e1f8a0fe195418",
+        "sha256": "175b0447b334db98f19a518b58a36b22b65fb51e192524f6434925e5f9d6fd8d",
         "execute_bits": "0o0"
       },
       "app/gradle.lockfile": {
@@ -2600,7 +2611,7 @@
       },
       "components/settings.gradle.kts": {
         "kind": "file",
-        "sha256": "30f95f41c4cc6f9560390cbdad9b05059331aceed316c18f7082c3954fc37a4c",
+        "sha256": "117c8505b24ab19baccfcbd0012a949ee377d077cc1d7849176ca7fda0ee9d07",
         "execute_bits": "0o0"
       },
       "composition": {
@@ -3104,6 +3115,11 @@
       "gradle": {
         "kind": "directory"
       },
+      "gradle/environment.gradle.kts": {
+        "kind": "file",
+        "sha256": "790b6887bb5474ed90735d06b288516678ebb33038d6d1e8ff14e4041ff43efc",
+        "execute_bits": "0o0"
+      },
       "gradle/libs.versions.toml": {
         "kind": "file",
         "sha256": "fdbd07c80f435ea44ea0d9393d574502dde248a3fd5cbbef7e66b5aa44636ca8",
@@ -3150,6 +3166,11 @@
       "scripts": {
         "kind": "directory"
       },
+      "scripts/android-env": {
+        "kind": "file",
+        "sha256": "ccdd57b124850e33ff630e175c7f4076dc989aca6f49454a6bf4cbe79f14b58e",
+        "execute_bits": "0o111"
+      },
       "scripts/artifact-info": {
         "kind": "file",
         "sha256": "e913d2303e9d0660b136b9e438a4800a769ac308124695821c14e38602c40844",
@@ -3157,22 +3178,22 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "479605443d675dcb1b74e1e18c23c48e85c557b655eb07a170a156bda8366e6a",
+        "sha256": "3c295d46219a00d4bf206b015aa64a6600024dfb933c050c725665de31610013",
         "execute_bits": "0o100"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "900001cce2549d4c9eb84a122f0948efa2b7effd784c6766104cc17c280886c8",
+        "sha256": "ac7b6de5b4e3b8855eeab52ab7d156e4a9891d555bb98c7bf539548920f93a71",
         "execute_bits": "0o111"
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "52b6bd977410028c8e99363cfbed73c4dd0bb352887fb7b114d56f72ab87770f",
+        "sha256": "038808683d995778876db7303aae5768deb1d031150800d51029f8e81e3baefc",
         "execute_bits": "0o100"
       },
       "scripts/setup-android-sdk": {
         "kind": "file",
-        "sha256": "0c2e5923e033c1ab61bb7f06a4e0920b9b0432d5b3cf0a620299a8d7d6917bad",
+        "sha256": "c80d3c5a15133157163fce9e3b0bfc440f80b55f7c00c05692eb3ba62b51de4e",
         "execute_bits": "0o100"
       },
       "scripts/sync-gradle-wrapper": {
@@ -3207,7 +3228,7 @@
       },
       "settings.gradle.kts": {
         "kind": "file",
-        "sha256": "6e6e95f97e9ddefd4a43445a6f0b053fe219c6973dbf4b413fdbee56dceb9ec2",
+        "sha256": "260d9d1545acfe623eb7f011daffeb2b7043b7971cdfcf1814336c576c91804c",
         "execute_bits": "0o0"
       },
       "shared": {
@@ -3266,7 +3287,7 @@
       },
       "tv/build.gradle.kts": {
         "kind": "file",
-        "sha256": "8e3851378ecfade1a9248a919c9485319aa738488cce59362b2bc89383f881df",
+        "sha256": "7fbec75978ece202655a8dc20d04ca08dd7ea025c5bf6e807e6e518dd9ed504a",
         "execute_bits": "0o0"
       },
       "tv/gradle.lockfile": {
@@ -3349,7 +3370,7 @@
       },
       "wear/build.gradle.kts": {
         "kind": "file",
-        "sha256": "d41fc5d88165c64a721c2be354ba7dfd731388c3399e4a464a3ba4ab1e37fd85",
+        "sha256": "100d74539ba466817970046ae6b7a105ca3f50179f66f48b79f12095f45b9cd8",
         "execute_bits": "0o0"
       },
       "wear/gradle.lockfile": {

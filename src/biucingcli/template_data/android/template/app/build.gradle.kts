@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import groovy.json.JsonSlurper
 import java.security.KeyStore
 import java.util.Properties
@@ -65,7 +66,8 @@ val hasCompleteReleaseSigning =
 val debugApplicationIdSuffix =
     providers.gradleProperty("biucing.worktree.applicationIdSuffix")
         .orElse(providers.environmentVariable("BIUCING_ANDROID_APPLICATION_ID_SUFFIX"))
-        .orElse(".debug")
+        .orElse(".debug.w" + MessageDigest.getInstance("SHA-1")
+            .digest(rootDir.canonicalPath.toByteArray()).joinToString("") { "%02x".format(it) }.take(8))
         .get()
 
 android {

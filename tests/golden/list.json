@@ -216,7 +216,6 @@
       "next_steps": [
         "make bootstrap",
         "make doctor",
-        "make components-bootstrap",
         "make format",
         "make build",
         "make test",
