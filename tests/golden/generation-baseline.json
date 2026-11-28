@@ -4292,7 +4292,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 64,
+      "template_file_count": 68,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -4303,6 +4303,8 @@
         "Components",
         "Composition",
         "Dependencies",
+        "Gemfile",
+        "Gemfile.lock",
         "Makefile",
         "README.md",
         "Shared",
@@ -4316,7 +4318,7 @@
     "entries": {
       ".gitignore": {
         "kind": "file",
-        "sha256": "a6f56e431c5bf4d1cdc3643a512fedc35cafc66b4b4e77b2e96cd64090332a81",
+        "sha256": "9c0a082aec6d6256a8406e8761127e36ede1fab63c092094d941fbbeb382bd77",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
@@ -4455,7 +4457,7 @@
       },
       "Brewfile": {
         "kind": "file",
-        "sha256": "0a6a96f8cb212e9829cdee51fad7c171fb94c5cd1fe74a42060d096991016b11",
+        "sha256": "25d8c37c62954b69758e4ef3c2ff594465d1f714a4286e1e2d7da15860664a0c",
         "execute_bits": "0o0"
       },
       "Components": {
@@ -4578,14 +4580,24 @@
         "sha256": "442c796111ac287d7154bbae92cfd7eb4f3b8e38ed716a04b959888efd08ebd3",
         "execute_bits": "0o0"
       },
+      "Gemfile": {
+        "kind": "file",
+        "sha256": "7dbc0d8a7c32e4327b9fae2a6d847f800261a9af15ea5b6b314d798b8b0caa72",
+        "execute_bits": "0o0"
+      },
+      "Gemfile.lock": {
+        "kind": "file",
+        "sha256": "314aee7e84616955ffa2f01e18c18e4d78df0dd48287dce4fd43ebab9a62224f",
+        "execute_bits": "0o0"
+      },
       "Makefile": {
         "kind": "file",
-        "sha256": "f33a16c0ff0b943a7da0d2afd09c80c2930dd35469c8e9fcc47bdcd39538fbc1",
+        "sha256": "d026d83a4e00831fa9ffdc3b9ab165e2294fe69e8433b1e4958c9f318699fce8",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "7f19dcdcb18f860c75aa91a2c72c9e366757416ff64f77091a552982089e1ee2",
+        "sha256": "7a37bec0d03f65530952b8e988ac3269c9c7a86fac4278c7f941ba418a358423",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -4721,27 +4733,37 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
+        "sha256": "bf373887e1a27f4088df15426acc14675538ad67b26598e40fa26bd44b265c21",
+        "execute_bits": "0o111"
+      },
+      "scripts/clean-worktree": {
+        "kind": "file",
+        "sha256": "989542eaf2f5c4de9729e72252725cf16ac58094dad7b3bae4d6780752a40090",
         "execute_bits": "0o111"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "c21aed5d643345c282f80b1fcf17e589e27fc3ca3402948248f6ed5e49df7b8e",
+        "sha256": "10f2f07c488f7dd2a57d920de0492cd475b386a29d7e78f481c4bcf608315521",
         "execute_bits": "0o111"
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "fc0be8fb49348b1b4a5b942168671c6c8b2f7c157cf1f7e454901239f8016eba",
+        "sha256": "9241e3aebd875c150fddcc71b3b36f836e817d42f9a2439616c471bd01592fcf",
+        "execute_bits": "0o111"
+      },
+      "scripts/project-lock": {
+        "kind": "file",
+        "sha256": "150499a263b3fbef996bfad5a2e39ebbbff5cba0f5c1008f97826cac90ec8459",
         "execute_bits": "0o111"
       },
       "scripts/setup-xcode": {
         "kind": "file",
-        "sha256": "b1fdae6a4bb9ce7112a65fa86cb0cb52764dcbf051fbe327b834d300b3d7e6a9",
+        "sha256": "86cd36615a3601595a1d215b478a90bc5840bd43af25199c04bdba7aef85477e",
         "execute_bits": "0o111"
       },
       "scripts/test-destination": {
         "kind": "file",
-        "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "sha256": "9d35903fec59867116603ec274a14ffb788571cc117b36ba60fde9e98d9064fe",
         "execute_bits": "0o111"
       },
       "scripts/tools": {
@@ -4841,7 +4863,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 64,
+      "template_file_count": 68,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -4852,6 +4874,8 @@
         "Components",
         "Composition",
         "Dependencies",
+        "Gemfile",
+        "Gemfile.lock",
         "Makefile",
         "README.md",
         "Shared",
@@ -4865,7 +4889,7 @@
     "entries": {
       ".gitignore": {
         "kind": "file",
-        "sha256": "a6f56e431c5bf4d1cdc3643a512fedc35cafc66b4b4e77b2e96cd64090332a81",
+        "sha256": "9c0a082aec6d6256a8406e8761127e36ede1fab63c092094d941fbbeb382bd77",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
@@ -5004,7 +5028,7 @@
       },
       "Brewfile": {
         "kind": "file",
-        "sha256": "0a6a96f8cb212e9829cdee51fad7c171fb94c5cd1fe74a42060d096991016b11",
+        "sha256": "25d8c37c62954b69758e4ef3c2ff594465d1f714a4286e1e2d7da15860664a0c",
         "execute_bits": "0o0"
       },
       "Components": {
@@ -5127,14 +5151,24 @@
         "sha256": "442c796111ac287d7154bbae92cfd7eb4f3b8e38ed716a04b959888efd08ebd3",
         "execute_bits": "0o0"
       },
+      "Gemfile": {
+        "kind": "file",
+        "sha256": "7dbc0d8a7c32e4327b9fae2a6d847f800261a9af15ea5b6b314d798b8b0caa72",
+        "execute_bits": "0o0"
+      },
+      "Gemfile.lock": {
+        "kind": "file",
+        "sha256": "314aee7e84616955ffa2f01e18c18e4d78df0dd48287dce4fd43ebab9a62224f",
+        "execute_bits": "0o0"
+      },
       "Makefile": {
         "kind": "file",
-        "sha256": "0853d274fa274337613175ac0112667c372f663de78e9ba1496a25ac9d1a1ef2",
+        "sha256": "8f8ace4125b66cdd5f6e9617554bd59dd9fec9e7994e69e5b6d42ccc78b4fe8f",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "af2c23306f5696f0e7b6a7a14ea2b62775cdf541b4833ddc99735c8cec038eee",
+        "sha256": "aff33ec5fbc96f713cce2bfd4f720c333adb1b5a8d66ddf7fc5421da28ec7519",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -5270,27 +5304,37 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
+        "sha256": "bf373887e1a27f4088df15426acc14675538ad67b26598e40fa26bd44b265c21",
+        "execute_bits": "0o111"
+      },
+      "scripts/clean-worktree": {
+        "kind": "file",
+        "sha256": "989542eaf2f5c4de9729e72252725cf16ac58094dad7b3bae4d6780752a40090",
         "execute_bits": "0o111"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "c21aed5d643345c282f80b1fcf17e589e27fc3ca3402948248f6ed5e49df7b8e",
+        "sha256": "10f2f07c488f7dd2a57d920de0492cd475b386a29d7e78f481c4bcf608315521",
         "execute_bits": "0o111"
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "df406c2ec6d55e8b16c4fdaead8e01e201b6394577a2b393367976a4a764a7c1",
+        "sha256": "e91ffbd0760020faa128b8cd7975cfb3a6d26eae97bebfef498fad86fd6c34c8",
+        "execute_bits": "0o111"
+      },
+      "scripts/project-lock": {
+        "kind": "file",
+        "sha256": "150499a263b3fbef996bfad5a2e39ebbbff5cba0f5c1008f97826cac90ec8459",
         "execute_bits": "0o111"
       },
       "scripts/setup-xcode": {
         "kind": "file",
-        "sha256": "b1fdae6a4bb9ce7112a65fa86cb0cb52764dcbf051fbe327b834d300b3d7e6a9",
+        "sha256": "86cd36615a3601595a1d215b478a90bc5840bd43af25199c04bdba7aef85477e",
         "execute_bits": "0o111"
       },
       "scripts/test-destination": {
         "kind": "file",
-        "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "sha256": "9d35903fec59867116603ec274a14ffb788571cc117b36ba60fde9e98d9064fe",
         "execute_bits": "0o111"
       },
       "scripts/tools": {
@@ -5390,7 +5434,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 64,
+      "template_file_count": 68,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -5401,6 +5445,8 @@
         "Components",
         "Composition",
         "Dependencies",
+        "Gemfile",
+        "Gemfile.lock",
         "Makefile",
         "README.md",
         "Shared",
@@ -5414,7 +5460,7 @@
     "entries": {
       ".gitignore": {
         "kind": "file",
-        "sha256": "a6f56e431c5bf4d1cdc3643a512fedc35cafc66b4b4e77b2e96cd64090332a81",
+        "sha256": "9c0a082aec6d6256a8406e8761127e36ede1fab63c092094d941fbbeb382bd77",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
@@ -5553,7 +5599,7 @@
       },
       "Brewfile": {
         "kind": "file",
-        "sha256": "0a6a96f8cb212e9829cdee51fad7c171fb94c5cd1fe74a42060d096991016b11",
+        "sha256": "25d8c37c62954b69758e4ef3c2ff594465d1f714a4286e1e2d7da15860664a0c",
         "execute_bits": "0o0"
       },
       "Components": {
@@ -5676,14 +5722,24 @@
         "sha256": "442c796111ac287d7154bbae92cfd7eb4f3b8e38ed716a04b959888efd08ebd3",
         "execute_bits": "0o0"
       },
+      "Gemfile": {
+        "kind": "file",
+        "sha256": "7dbc0d8a7c32e4327b9fae2a6d847f800261a9af15ea5b6b314d798b8b0caa72",
+        "execute_bits": "0o0"
+      },
+      "Gemfile.lock": {
+        "kind": "file",
+        "sha256": "314aee7e84616955ffa2f01e18c18e4d78df0dd48287dce4fd43ebab9a62224f",
+        "execute_bits": "0o0"
+      },
       "Makefile": {
         "kind": "file",
-        "sha256": "e700ad0c564ae45db2ef147cf494c5d314a00a87b5ab5df0d6d5012fcd7f3c7f",
+        "sha256": "24bfa4512d30995624a30f66ec0bb5a8f4c16ffb0efbc534f27557836d2e48e9",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "9b0e2c9e8aa188bc2fb9074355cdb9b802362d4f3e1395f51d1d59c258b41b0d",
+        "sha256": "32e04ea7a4de078293dd0c7059f9b022eb7e34e71c1fc26634c5b9df76de0d39",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -5819,27 +5875,37 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
+        "sha256": "bf373887e1a27f4088df15426acc14675538ad67b26598e40fa26bd44b265c21",
+        "execute_bits": "0o111"
+      },
+      "scripts/clean-worktree": {
+        "kind": "file",
+        "sha256": "989542eaf2f5c4de9729e72252725cf16ac58094dad7b3bae4d6780752a40090",
         "execute_bits": "0o111"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "c21aed5d643345c282f80b1fcf17e589e27fc3ca3402948248f6ed5e49df7b8e",
+        "sha256": "10f2f07c488f7dd2a57d920de0492cd475b386a29d7e78f481c4bcf608315521",
         "execute_bits": "0o111"
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "0bb6f1dfc2d5a144e40771002696b5e3c1acfe6c0f18548719e7b9920100c123",
+        "sha256": "a7087fd12369712887f31778764ba11cb11fbfa36e060ced0df4d0b3d531b687",
+        "execute_bits": "0o111"
+      },
+      "scripts/project-lock": {
+        "kind": "file",
+        "sha256": "150499a263b3fbef996bfad5a2e39ebbbff5cba0f5c1008f97826cac90ec8459",
         "execute_bits": "0o111"
       },
       "scripts/setup-xcode": {
         "kind": "file",
-        "sha256": "b1fdae6a4bb9ce7112a65fa86cb0cb52764dcbf051fbe327b834d300b3d7e6a9",
+        "sha256": "86cd36615a3601595a1d215b478a90bc5840bd43af25199c04bdba7aef85477e",
         "execute_bits": "0o111"
       },
       "scripts/test-destination": {
         "kind": "file",
-        "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "sha256": "9d35903fec59867116603ec274a14ffb788571cc117b36ba60fde9e98d9064fe",
         "execute_bits": "0o111"
       },
       "scripts/tools": {
@@ -5939,7 +6005,7 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 64,
+      "template_file_count": 68,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -5950,6 +6016,8 @@
         "Components",
         "Composition",
         "Dependencies",
+        "Gemfile",
+        "Gemfile.lock",
         "Makefile",
         "README.md",
         "Shared",
@@ -5963,7 +6031,7 @@
     "entries": {
       ".gitignore": {
         "kind": "file",
-        "sha256": "a6f56e431c5bf4d1cdc3643a512fedc35cafc66b4b4e77b2e96cd64090332a81",
+        "sha256": "9c0a082aec6d6256a8406e8761127e36ede1fab63c092094d941fbbeb382bd77",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
@@ -6102,7 +6170,7 @@
       },
       "Brewfile": {
         "kind": "file",
-        "sha256": "0a6a96f8cb212e9829cdee51fad7c171fb94c5cd1fe74a42060d096991016b11",
+        "sha256": "25d8c37c62954b69758e4ef3c2ff594465d1f714a4286e1e2d7da15860664a0c",
         "execute_bits": "0o0"
       },
       "Components": {
@@ -6225,14 +6293,24 @@
         "sha256": "442c796111ac287d7154bbae92cfd7eb4f3b8e38ed716a04b959888efd08ebd3",
         "execute_bits": "0o0"
       },
+      "Gemfile": {
+        "kind": "file",
+        "sha256": "7dbc0d8a7c32e4327b9fae2a6d847f800261a9af15ea5b6b314d798b8b0caa72",
+        "execute_bits": "0o0"
+      },
+      "Gemfile.lock": {
+        "kind": "file",
+        "sha256": "314aee7e84616955ffa2f01e18c18e4d78df0dd48287dce4fd43ebab9a62224f",
+        "execute_bits": "0o0"
+      },
       "Makefile": {
         "kind": "file",
-        "sha256": "cdfed69d7a566ed5c392c699a40606e3aa8d05f9b49bd80aced47d8339a17e38",
+        "sha256": "91a285d8829a983a012713b5ede0b4394ee470ef530b2d1b33d3ec3a7f2c6d03",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "c2149a48a83dfbc7cda43fa32e2f72a2fe6307634a79d64d993ac5806eba60df",
+        "sha256": "95e2c854c7fd8f0c47eccaa372c7e6bd2c11c8f9c3ba30308b56cc7dd6f67b46",
         "execute_bits": "0o0"
       },
       "Shared": {
@@ -6368,27 +6446,37 @@
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "9c05ee9c887b85e16c72d0d824df5cbd7022c134df8874bd26b0b26faa806518",
+        "sha256": "bf373887e1a27f4088df15426acc14675538ad67b26598e40fa26bd44b265c21",
+        "execute_bits": "0o111"
+      },
+      "scripts/clean-worktree": {
+        "kind": "file",
+        "sha256": "989542eaf2f5c4de9729e72252725cf16ac58094dad7b3bae4d6780752a40090",
         "execute_bits": "0o111"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "c21aed5d643345c282f80b1fcf17e589e27fc3ca3402948248f6ed5e49df7b8e",
+        "sha256": "10f2f07c488f7dd2a57d920de0492cd475b386a29d7e78f481c4bcf608315521",
         "execute_bits": "0o111"
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "6d9d60eae13ef8524206fd0c0cc996f3fd3fa008e7d7dd5602bba4bb72a7f2e5",
+        "sha256": "66ffb14b3a135bbda907e30166bd77a59a977d900086ae410a8f9c2b50489c5c",
+        "execute_bits": "0o111"
+      },
+      "scripts/project-lock": {
+        "kind": "file",
+        "sha256": "150499a263b3fbef996bfad5a2e39ebbbff5cba0f5c1008f97826cac90ec8459",
         "execute_bits": "0o111"
       },
       "scripts/setup-xcode": {
         "kind": "file",
-        "sha256": "b1fdae6a4bb9ce7112a65fa86cb0cb52764dcbf051fbe327b834d300b3d7e6a9",
+        "sha256": "86cd36615a3601595a1d215b478a90bc5840bd43af25199c04bdba7aef85477e",
         "execute_bits": "0o111"
       },
       "scripts/test-destination": {
         "kind": "file",
-        "sha256": "44fb1e46df206dce40ff9b35da46447a3b43bc25ee1cef67f54ed58a2f1b8e51",
+        "sha256": "9d35903fec59867116603ec274a14ffb788571cc117b36ba60fde9e98d9064fe",
         "execute_bits": "0o111"
       },
       "scripts/tools": {

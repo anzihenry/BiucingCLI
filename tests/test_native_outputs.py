@@ -686,7 +686,7 @@ class NativeOutputTests(CLIHelpers, unittest.TestCase):
             self.assertIn('"WKWatchOnly": true', watch)
             makefile = (root / 'Makefile').read_text()
             self.assertIn('PLATFORM ?= macos', makefile)
-            self.assertIn('generate: components-resolve', makefile)
+            self.assertIn('generate: doctor-sdk-all components-resolve', makefile)
             self.assertIn('./scripts/components resolve --release', makefile)
             self.assertIn('DEBUG_BUNDLE_SUFFIX= generate', makefile)
             self.assertIn('DERIVED_DATA_PATH', makefile)

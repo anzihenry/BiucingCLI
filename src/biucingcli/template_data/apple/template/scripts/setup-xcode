@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-DEVELOPER_DIR_PATH="$(xcode-select -p)"
-echo "Using developer directory: ${DEVELOPER_DIR_PATH}"
+[[ "$(uname -s)" = Darwin ]] || { echo 'Apple development requires macOS.' >&2; exit 1; }
+developer_dir="${DEVELOPER_DIR:-$(xcode-select -p)}"
+echo "Using developer directory: $developer_dir"
+[[ -d "$developer_dir" ]] || { echo 'Selected developer directory does not exist.' >&2; exit 1; }
 xcodebuild -version
+xcodebuild -checkFirstLaunchStatus || { echo 'Complete Xcode first-launch setup and license acceptance, then retry.' >&2; exit 1; }

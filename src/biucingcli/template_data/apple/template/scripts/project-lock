@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Serialize project mutations across independent terminals, including nested Make."""
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+import sys
+root = Path(__file__).resolve().parent.parent
+if len(sys.argv) < 2:
+    sys.exit('Usage: scripts/project-lock COMMAND [ARG...]')
+if os.environ.get('APPLE_PROJECT_LOCK') == str(root):
+    os.execvp(sys.argv[1], sys.argv[1:])
+(root / '.cache').mkdir(exist_ok=True)
+with (root / '.cache/project.lock').open('a') as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    result = subprocess.run(sys.argv[1:], cwd=root, env=dict(os.environ, APPLE_PROJECT_LOCK=str(root)))
+    sys.exit(result.returncode)

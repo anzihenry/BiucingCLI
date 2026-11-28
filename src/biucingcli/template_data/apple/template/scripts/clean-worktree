@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Delete only generated cache paths inside this project; reject escaping symlinks."""
+from pathlib import Path
+import shutil
+import sys
+root = Path(__file__).resolve().parent.parent
+allowed = {'.cache', '.build', 'DerivedData', '.swiftlint-cache', '.swiftformat.cache'}
+paths = []
+for raw in sys.argv[1:]:
+    path = Path(raw).resolve()
+    try:
+        parts = path.relative_to(root).parts
+    except ValueError:
+        sys.exit('Refusing cleanup outside this project: ' + raw)
+    if len(parts) < 2 or parts[0] not in allowed or path == root / '.cache/project.lock':
+        sys.exit('Refusing cleanup outside generated cache subdirectories: ' + raw)
+    paths.append(path)
+for path in paths:
+    if path.is_dir(): shutil.rmtree(path)
+    elif path.exists(): path.unlink()

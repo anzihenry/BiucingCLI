@@ -1,12 +1,10 @@
 brew "mise"
 brew "cmake"
 brew "ripgrep"
-brew "tuist"
 brew "xcodes"
 brew "swiftlint"
 brew "swiftformat"
 brew "xcbeautify"
-brew "fastlane"
 brew "gh"
 
 brew "python@3.12"
