@@ -2,7 +2,7 @@
 title: "更新日志"
 status: current
 owner: project-maintainers
-updated: 2026-10-31
+updated: 2026-11-29
 ---
 
 <a id="changelog"></a>
@@ -11,6 +11,16 @@ updated: 2026-10-31
 [English](CHANGELOG.en.md)
 
 详细历史记录与发布证据边界见[发布索引](docs/releases/README.md)。
+
+## 0.11.0 - 2026-11-29
+
+- Frontend、Web Service、Micro Service 和 Worker 统一使用常驻非 root 开发容器，编辑器与 Make 命令共享工具环境；移除这些模板的默认 mise 集成。
+- 补齐 Dev Container 首次初始化、依赖缓存和调试入口；微服务增加 Protobuf 更新、证书检查及 HTTP/gRPC 调试流程。
+- Worker 显式管理任务启动、停止和重复启动，保留单次退出码，正确处理重试取消与关停。
+- Apple、Android、HarmonyOS 保留 mise 与平台 IDE，自动激活工具环境，提前检查工具链、SDK 和设备，并隔离项目缓存。
+- HarmonyOS 对齐当前 DevEco 工具链：Node 24.14.1、SDK 26.0.0.105、Hvigor 插件 6.26.8、ohpm 26.0.0.630；区分宿主机测试、设备测试包构建与设备执行。
+- 初始化可重复恢复已有组件锁，清理保留签名配置及组件产物；同步中英文文档和生成契约测试。
+- 迁移说明：已有项目不会自动更新。容器模板使用 Docker + Make；原生模板按新工具链契约初始化。HarmonyOS 的实际设备执行和 DevEco GUI 同步尚未完成验收。
 
 ## 0.10.1 - 2026-10-31
 

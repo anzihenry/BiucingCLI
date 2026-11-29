@@ -2305,7 +2305,7 @@
       },
       "scripts/task": {
         "kind": "file",
-        "sha256": "844c481d07d35a8dcbef5fbe9348347a949e605a067aecd4040ce94827d11391",
+        "sha256": "2e5a47c3ad03e0c3a180e80a853b3d493404d5668557b2449fe299af3b70f06f",
         "execute_bits": "0o111"
       },
       "scripts/worker-process": {

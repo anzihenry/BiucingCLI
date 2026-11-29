@@ -5,6 +5,7 @@ import os
 import plistlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -122,29 +123,22 @@ class PlatformIntegrationTests(CLIHelpers, unittest.TestCase):
             self.assertIn("background execution rather than a public HTTP API", readme)
             self.assertIn("scheduled` and `oneshot` execution modes", readme)
             self.assertIn("WORKER_RUN_MODE=oneshot make run", readme)
-            self.assertIn("go test ./...", readme)
-            self.assertIn("APP_NAME=mailer-worker", makefile)
-            self.assertIn("WORKER_RUN_MODE ?=oneshot", makefile)
-            self.assertIn("WORKER_TICK_INTERVAL_SECONDS ?=15", makefile)
-            self.assertIn("WORKER_SHUTDOWN_TIMEOUT_SECONDS ?=5", makefile)
-            self.assertIn("WORKER_RETRY_MAX_ATTEMPTS ?=3", makefile)
-            self.assertIn("WORKER_RETRY_INITIAL_BACKOFF_SECONDS ?=1", makefile)
-            self.assertIn("WORKER_RETRY_MAX_BACKOFF_SECONDS ?=30", makefile)
-            self.assertIn("GOMODCACHE ?= $(CURDIR)/.cache/go-mod", makefile)
-            self.assertIn("Go module cache: $(GOMODCACHE)", makefile)
-            self.assertIn("GOMODCACHE should stay inside this worktree", makefile)
-            self.assertIn("worktree-compose-config:", makefile)
-            self.assertIn("Docker is not available; cannot render Compose config.", makefile)
-            self.assertIn("$(COMPOSE) -f $(DEV_COMPOSE_FILE) config", makefile)
+            self.assertIn("make test", readme)
+            task = (project_dir / "scripts/task").read_text(encoding="utf-8")
+            self.assertIn("@./scripts/task $@", makefile)
+            self.assertIn("go build -o bin/mailer-worker ./cmd/worker", task)
+            self.assertIn("worktree-compose-config", task)
             self.assertIn("make worktree-compose-config", readme)
-            self.assertIn("docker run --rm -e WORKER_RUN_MODE=$(WORKER_RUN_MODE)", makefile)
-            self.assertIn("ARG BUILDER_IMAGE=golang:1.26-alpine", dockerfile)
+            self.assertIn("--project-name", task)
+            self.assertIn("args=(docker run --rm --init", task)
+            self.assertIn("ARG BUILDER_IMAGE=golang:1.26.8-alpine", dockerfile)
             self.assertIn('CMD ["/usr/local/bin/worker"]', dockerfile)
-            self.assertIn('CMD ["sh", "-lc", "go run ./cmd/worker"]', dockerfile_dev)
+            self.assertIn('CMD ["sleep", "infinity"]', dockerfile_dev)
+            self.assertIn('USER developer', dockerfile_dev)
             self.assertIn('WORKER_RUN_MODE: ${WORKER_RUN_MODE:-oneshot}', compose_dev)
             self.assertIn("WORKER_RETRY_MAX_ATTEMPTS: ${WORKER_RETRY_MAX_ATTEMPTS:-3}", compose_dev)
-            self.assertIn("GOMODCACHE: /cache/go-mod", compose_dev)
-            self.assertIn("worker-go-mod-cache:/cache/go-mod", compose_dev)
+            self.assertIn("GOMODCACHE: /workspace/.cache/go-mod", compose_dev)
+            self.assertIn("worker-go-mod-cache:/workspace/.cache/go-mod", compose_dev)
             self.assertIn('"name": "mailer-worker"', config_json)
             self.assertIn('"run_mode": "oneshot"', config_json)
             self.assertIn('"tick_interval_seconds": 15', config_json)
@@ -167,8 +161,9 @@ class PlatformIntegrationTests(CLIHelpers, unittest.TestCase):
             self.assertIn("oneshot` returns the final error", readme)
             self.assertIn("scheduled` logs an exhausted cycle", readme)
             self.assertIn("heartbeat completed", heartbeat_go)
-            self.assertIn("Worker environment doctor", doctor)
-            self.assertIn("go mod tidy", bootstrap)
+            self.assertIn("Worker environment ready", doctor)
+            self.assertIn("exec ./scripts/task bootstrap", bootstrap)
+            self.assertIn("exec go mod download", task)
             self.assertIn('cfg.Worker.Name != "mailer-worker"', worker_test)
             self.assertTrue(os.access(project_dir / "scripts" / "bootstrap", os.X_OK))
             self.assertTrue(os.access(project_dir / "scripts" / "doctor", os.X_OK))
@@ -211,7 +206,8 @@ class PlatformIntegrationTests(CLIHelpers, unittest.TestCase):
                 ]
             )
             project_dir = Path(tmpdir) / "release-identity-app"
-            # This test isolates release identity from SDK publication (covered separately).
+            # Isolate release identity from tool activation, SDK checks and publication.
+            (project_dir / "scripts/doctor").write_text("#!/bin/sh\nexit 0\n")
             (project_dir / "scripts/components").write_text("#!/bin/sh\nexit 0\n")
             fake_bin = Path(tmpdir) / "fake-bin"
             fake_bin.mkdir()
@@ -229,6 +225,7 @@ class PlatformIntegrationTests(CLIHelpers, unittest.TestCase):
             environment = os.environ.copy()
             environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
             environment["TUIST_LOG"] = str(tuist_log)
+            environment["APPLE_TOOLS_READY"] = "1"
 
             debug_result = subprocess.run(
                 ["make", "generate", "WORKTREE_ID=alpha"],
@@ -657,12 +654,12 @@ class PlatformIntegrationTests(CLIHelpers, unittest.TestCase):
             fake_ohpm.chmod(0o755)
             # This test isolates third-party lock drift; binary closure has separate tests.
             component_guard = project_dir / "scripts" / "components"
-            component_guard.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            component_guard.write_text("#!/usr/bin/env python3\n", encoding="utf-8")
             component_guard.chmod(0o755)
             env = os.environ.copy()
             env["PATH"] = f"{fake_bin}{os.pathsep}{env['PATH']}"
             result = subprocess.run(
-                [str(project_dir / "scripts" / "bootstrap")], cwd=project_dir, env=env,
+                [sys.executable, str(project_dir / "scripts" / "harmony-env"), "install"], cwd=project_dir, env=env,
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(result.returncode, 1)

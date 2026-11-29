@@ -2,7 +2,7 @@
 title: "Changelog"
 status: current
 owner: project-maintainers
-updated: 2026-10-31
+updated: 2026-11-29
 ---
 
 # Changelog
@@ -10,6 +10,16 @@ updated: 2026-10-31
 [中文](CHANGELOG.md) · Translation of the Chinese primary document.
 
 Detailed historical records and publication-evidence limits are listed in the [release index](docs/releases/README.en.md).
+
+## 0.11.0 - 2026-11-29
+
+- Unify Frontend, Web Service, Micro Service and Worker development around persistent non-root containers shared by editors and Make commands; remove their default mise integration.
+- Complete Dev Container initialization, dependency caches and debugging entry points; add microservice Protobuf updates, certificate checks and HTTP/gRPC debugging workflows.
+- Manage Worker task start, stop and duplicate-start protection explicitly, preserving one-shot exit codes and handling retry cancellation and shutdown.
+- Retain mise and platform IDEs for Apple, Android and HarmonyOS, with automatic tool activation, early toolchain/SDK/device checks and isolated project caches.
+- Align HarmonyOS with the installed DevEco toolchain: Node 24.14.1, SDK 26.0.0.105, Hvigor plugin 6.26.8 and ohpm 26.0.0.630; separate host tests, device test package builds and device execution.
+- Make initialization restore existing component locks repeatedly and preserve signing configuration and component artifacts during cleanup; update bilingual documentation and generation contract tests.
+- Migration: existing generated projects are not updated automatically. Container templates use Docker + Make; native templates require initialization against the new toolchain contract. HarmonyOS device execution and DevEco GUI synchronization have not been acceptance-tested.
 
 ## 0.10.1 - 2026-10-31
 

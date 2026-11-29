@@ -67,6 +67,10 @@ case "${1:-help}" in
       if declare -p "$key" >/dev/null 2>&1; then export "$key"; args+=(-e "$key"); fi
     done
     "${args[@]}" "${IMAGE:-$COMPOSE_PROJECT_NAME}:${TAG:-dev}" ;;
-  help) echo 'Use make or scripts/task: bootstrap doctor lint test verify build run dev dev-stop logs debug dev-shell docker-build docker-run down clean-worktree' ;;
+  help)
+    echo 'Use make <command> or scripts/task <command>:'
+    for command in bootstrap doctor lint test verify build clean help run dev dev-stop logs debug dev-shell docker-build docker-run down clean-worktree; do
+      printf '  make %s\n' "$command"
+    done ;;
   *) echo 'Unknown task' >&2; exit 2 ;;
 esac
