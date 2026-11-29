@@ -256,15 +256,7 @@ def main():
         mc["workload"]["delegates"] = {method: ["spiffe://local/client"]}
         (root / "micro.yaml").write_text(yaml.safe_dump(mc))
         run(compose + ["restart", "internal-api"])
-        for _ in range(20):
-            try:
-                success()
-                break
-            except AssertionError:
-                time.sleep(0.25)
-        else:
-            raise RuntimeError("Telemetry outage affected requests")
-        check("telemetry_outage_is_optional")
+        await_reconnection("telemetry_outage_is_optional")
         report["result"] = "passed"
     except BaseException as exc:
         report["result"] = "failed"

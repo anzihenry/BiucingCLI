@@ -25,6 +25,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
@@ -307,6 +308,18 @@ func TestWrongDNSAndMissingClientCertificate(t *testing.T) {
 
 // Real DNS replies change the resolved address while the client handle is reused.
 func TestDNSAddressChangeAndInFlightCancellation(t *testing.T) {
+	// Isolate process-global DNS settings: gRPC transport goroutines may still
+	// read the resolver after ClientConn.Close returns.
+	if os.Getenv("BIUCING_DNS_TEST_CHILD") != "1" {
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		command := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestDNSAddressChangeAndInFlightCancellation$")
+		command.Env = append(os.Environ(), "BIUCING_DNS_TEST_CHILD=1")
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("isolated DNS test failed: %v\n%s", err, output)
+		}
+		return
+	}
 	cfg, tc, _ := certificateFixture(t)
 	listener, e := net.Listen("tcp", "127.0.0.1:0")
 	if e != nil {
@@ -356,12 +369,10 @@ func TestDNSAddressChangeAndInFlightCancellation(t *testing.T) {
 			}
 		}
 	}()
-	old := net.DefaultResolver
 	net.DefaultResolver = &net.Resolver{PreferGo: true, Dial: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "udp", dnsSocket.LocalAddr().String())
 	}}
 	dns.SetMinResolutionInterval(10 * time.Millisecond)
-	defer func() { net.DefaultResolver = old; dns.SetMinResolutionInterval(30 * time.Second) }()
 	cfg.Protocol = "grpc"
 	cfg.Address = "dns:///peer.test:" + port
 	cfg.Operations["user"] = Operation{Attempts: 3, Idempotent: true, ForwardUser: true}
