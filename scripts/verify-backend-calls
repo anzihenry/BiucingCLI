@@ -71,7 +71,8 @@ def main():
         # The consumer depends only on the peer's versioned public generated API.
         for path, name in [(micro, "micro"), (web, "web")]:
             image = project + "-" + name + "-dev"
-            run(["docker", "build", "-f", "Dockerfile.dev", "-t", image, "."], cwd=path)
+            run(["docker", "build", "-f", "Dockerfile.dev", "--build-arg", f"LOCAL_UID={os.getuid()}",
+                 "--build-arg", f"LOCAL_GID={os.getgid()}", "-t", image, "."], cwd=path)
             if name == "web":
                 with (web / "go.mod").open("a") as f:
                     f.write("\nrequire example.org/p3/internal-api v0.0.0\nreplace example.org/p3/internal-api => ../internal-api\n")
@@ -79,7 +80,14 @@ def main():
             commands += "go mod tidy && CGO_ENABLED=0 go build -o bin/p3-fixture ./cmd/p3-fixture && CGO_ENABLED=0 go build -o bin/migrate ./cmd/migrate"
             build_name = project + "-build-" + name
             build_containers.append(build_name)
-            run(["docker", "run", "--rm", "--name", build_name, "-v", str(root) + ":/work", "-v", str(cache_root / ".go-cache") + ":/root/.cache/go-build", "-v", str(cache_root / ".go-mod") + ":/go/pkg", "-w", "/work/" + path.name, image, "sh", "-ec", commands])
+            for cache in (".go-cache", ".go-mod"):
+                (cache_root / cache).mkdir(exist_ok=True)
+            run(["docker", "run", "--rm", "--name", build_name,
+                 "-e", "GOCACHE=/cache/go-build", "-e", "GOMODCACHE=/cache/go-mod",
+                 "-v", str(root) + ":/work",
+                 "-v", str(cache_root / ".go-cache") + ":/cache/go-build",
+                 "-v", str(cache_root / ".go-mod") + ":/cache/go-mod",
+                 "-w", "/work/" + path.name, image, "sh", "-ec", commands])
             # Separate immutable runtime images; no source mount at runtime.
             runtime = root / (name + "-runtime")
             runtime.mkdir()
