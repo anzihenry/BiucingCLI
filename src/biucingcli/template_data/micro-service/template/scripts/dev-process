@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .cache tmp
+exec 9>.cache/air.lock
+flock 9
+pidfile=.cache/air.pid
+running() {
+  [[ -f "$pidfile" ]] || return 1
+  read -r pid < "$pidfile"
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  [[ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = /usr/local/bin/air ]] &&
+    [[ "$(readlink "/proc/$pid/cwd" 2>/dev/null)" = "$(pwd -P)" ]]
+}
+case "${1:-start}" in
+  start)
+    if running; then echo "Air is already running (PID $pid)."; exit 0; fi
+    nohup setsid air -c .air.toml >.cache/air.log 2>&1 9>&- </dev/null &
+    pid=$!
+    printf '%s\n' "$pid" > "$pidfile"
+    sleep 1
+    running || { cat .cache/air.log >&2; exit 1; }
+    echo "Air started (PID $pid); logs: .cache/air.log"
+    ;;
+  stop)
+    if running; then
+      # This is the verified Air process group, never an arbitrary PID from a stale file.
+      kill -INT -- "-$pid"
+      for _ in $(seq 1 35); do
+        if ! kill -0 -- "-$pid" 2>/dev/null; then break; fi
+        sleep 1
+      done
+      if kill -0 -- "-$pid" 2>/dev/null; then
+        echo "Air process group has not drained; inspect it before debugging." >&2
+        exit 1
+      fi
+    fi
+    rm -f "$pidfile"
+    ;;
+  *) echo 'Usage: scripts/dev-process start|stop' >&2; exit 2;;
+esac

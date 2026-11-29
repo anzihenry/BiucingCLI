@@ -67,6 +67,16 @@ class HarmonyComponentsTests(CLIHelpers, unittest.TestCase):
                   'sources': {}, 'files': api.inventory(folder)})
         return folder
 
+    def test_bootstrap_preserves_existing_lock_and_never_republishes(self):
+        self.api.lock()
+        before = self.api.LOCK.read_bytes()
+        with patch('sys.argv', ['components', 'bootstrap']), \
+             patch.object(self.api, 'publish', side_effect=AssertionError('republished')), \
+             patch.object(self.api, 'lock', side_effect=AssertionError('relocked')), \
+             patch.object(self.api, 'install'):
+            self.api.main()
+        self.assertEqual(self.api.LOCK.read_bytes(), before)
+
     def test_resolve_rejects_artifact_and_locked_manifest_tamper(self):
         api = self.api
         api.lock()

@@ -73,7 +73,7 @@ Docker + Compose + Git + Bash are sufficient; Make is an optional wrapper.
 `integration` starts isolated PostgreSQL and runs real database tests when enabled.
 `./scripts/verify-container` uses a new project and removes only its own containers/volumes on exit.
 
-Worktree path determines project, volume, cache and image names. Dev containers use your UID/GID.
+Worktree path determines project, volume, cache and image names. The named developer user uses your non-root UID/GID.
 Air sends SIGINT and waits before rebuilding. `down` retains data. Only
 `CONFIRM_DELETE_DATA=yes ./scripts/task clean-worktree` removes this project's data/cache.
 Never use that command against a production project. No database/admin ports are published.
@@ -225,3 +225,63 @@ Micro 开发 Compose 已提供 Collector。Collector/指标端口不映射公网
 ## Kubernetes 参考部署（P5）
 
 [集群部署契约](deploy/kubernetes/README.md)提供 Kustomize、三副本/可选 HPA、独立迁移、发布回退与容量模型；[演练清单](deploy/kubernetes/DRILLS.md)用于实际节点/AZ/数据库切换验收。复用 P4 镜像，Docker 开发流程不变。清单校验不代表高可用已经实测。
+
+## Development environment
+
+Docker Engine, Compose 2.24.4+ (for `!override`), Git and Bash are the host prerequisites.
+Make is an optional wrapper for `scripts/task`. Go, Air, golangci-lint, oasdiff,
+gopls and Delve are pinned in `Dockerfile.dev`; no host Go or tool-version manager is required.
+
+### Command line
+
+Run `make bootstrap` once to build the image, initialize named-volume ownership,
+start the persistent `app-dev` container and download modules into its actual
+mounted cache. Then `make dev` prepares PostgreSQL, runs migrations, starts Dex
+(and Redis when selected), and starts Air in the same container.
+
+`make test`, `make verify`, `make build` and `make dev-shell` reuse that
+container. `make logs` follows Air output; `make dev-stop` stops Air and its
+server without stopping the container. `make dev` is idempotent while Air is running.
+After changing application environment overrides, use `make dev-stop` then
+`make dev`. After changing the Dockerfile, use `make bootstrap` and reopen the
+editor connection; rebuilding may recreate the container. `make down` stops the stack.
+
+### Editor
+
+Install VS Code Dev Containers and choose **Reopen in Container**.
+The host initialize command resolves the same project name, UID/GID and ports as
+the CLI, writes ignored `.devcontainer/compose.local.yaml`, initializes caches,
+downloads modules and prepares PostgreSQL, migrations and Dex. Air is started
+explicitly with `make dev` in the terminal. Go language services and debugging
+run inside the container as `developer`.
+
+Inside the editor, Make calls Go directly. Database/migration/image/Compose tasks
+remain host commands: for example, run `make migrate` or `make integration` in
+a host terminal. Closing the editor leaves the shared container running.
+Use consistent COMPOSE_PROJECT_NAME, LOCAL_UID/LOCAL_GID, HOST_PORT/IDP_PORT
+overrides in the host shell that launches the editor and CLI.
+UID/GID must be nonzero. Each generated project path has its own default identity.
+
+### Debugging
+
+In the container editor, select **Debug API (stop Air first)** and press F5.
+The pre-launch task stops Air and waits for its server to exit, freeing the API
+port for Delve. Set a breakpoint in Go source normally. Stop debugging before
+running `make dev` to resume Air.
+
+Alternatively, run `make debug` in either terminal, then select
+**Attach to CLI Delve (container only)** in the container editor.
+Delve listens only at container loopback port 2345; it is not published to the host.
+PostgreSQL/Dex must already be prepared when starting debug from inside the container
+(the editor initialization does this). This launches a debug child process;
+it does not grant ptrace access to arbitrary existing processes.
+
+### Permissions and caches
+
+The source tree is bind-mounted. The non-root `developer` user matches host UID/GID;
+its writable home, Go module/build caches and lint cache are project-scoped named
+volumes shared by the editor, CLI and migration jobs. Initialization uses root only
+to assign ownership of those volumes and generated top-level cache/output directories;
+it never recursively changes source ownership.
+Dependency downloads happen after volumes are mounted. Image-layer caches are not
+treated as initialized project caches.

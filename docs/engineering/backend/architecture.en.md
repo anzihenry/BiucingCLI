@@ -167,7 +167,7 @@ JSON logs go to stdout/stderr. Metrics cover requests/errors/latency/resources/p
 <a id="91-开发"></a>
 ### 9.1 Development
 
-Required host tools are Docker Engine/Desktop, Compose and Git; Go/Buf/lint/migration tools live in dev images. Optional host Go debugging remains, but acceptance does not depend on host Go/Homebrew/mise. Standard files: Dockerfile.dev, Dockerfile, compose.yaml, compose.dev.yaml, compose.prod.yaml. Production Compose stands alone, never overlays development files and inherits source mounts/debug ports.
+Required host tools are Docker Engine/Desktop, Compose and Git; Go/Buf/lint/migration tools live in dev images. Custom host Go debugging is outside the supported template contract; acceptance does not depend on host Go/Homebrew/mise. Standard files: Dockerfile.dev, Dockerfile, compose.yaml, compose.dev.yaml, compose.prod.yaml. Production Compose stands alone, never overlays development files and inherits source mounts/debug ports.
 
 Development supports mounts/reload/debug/cache/test PostgreSQL, Web local IdP and Micro test certificates. Observability/cache/brokers use optional profiles; required production dependencies missing at startup cause failure, not disabled features. Keep project/worktree names for ports/images/volumes/cache.
 

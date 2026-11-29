@@ -147,6 +147,7 @@
     "open {{PROJECT_NAME}}.xcworkspace"
   ],
   "contracts": [
+    "project-tools",
     "native-tools"
   ],
   "required_entries": [
@@ -163,7 +164,11 @@
     "Apps/tvos/Project.swift",
     "Components/Package.swift",
     "Dependencies/components.json",
-    "scripts/components"
+    "scripts/components",
+    "scripts/project-lock",
+    "scripts/clean-worktree",
+    "Gemfile",
+    "Gemfile.lock"
   ],
   "rule": "apple",
   "derived_outputs": [

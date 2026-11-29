@@ -35,8 +35,8 @@ class ServiceOutputTests(CLIHelpers, unittest.TestCase):
             makefile = (root / "Makefile").read_text()
             for contract in ("WORKTREE_ID ?=", "COMPOSE_PROJECT_NAME ?=$(WORKTREE_SLUG)",
                              "IMAGE ?=$(WORKTREE_SLUG)", "DEV_HOST_PORT ?=$(DEV_PORT)",
-                             "PNPM_HOME ?=$(WORKTREE_ROOT)/.pnpm-home/$(WORKTREE_ID)",
-                             "PNPM_STORE_DIR ?=$(WORKTREE_ROOT)/.pnpm-store", "clean-worktree:",
+                             "PNPM_HOME ?=/home/node/.local/share/pnpm",
+                             "PNPM_STORE_DIR ?=/pnpm-store", "clean-worktree:",
                              "worktree-compose-config:", "lockfile-update:",
                              "verify: doctor format-check lint typecheck test build"):
                 self.assertIn(contract, makefile)
@@ -52,7 +52,8 @@ class ServiceOutputTests(CLIHelpers, unittest.TestCase):
             compose = (root / "compose.dev.yaml").read_text()
             for volume in ("frontend-node-modules", "frontend-pnpm-store", "frontend-playwright-cache"):
                 self.assertIn(volume, compose)
-            self.assertIn("pnpm install --frozen-lockfile && pnpm dev", compose)
+            self.assertIn("service_completed_successfully", compose)
+            self.assertIn('command: ["sleep", "infinity"]', compose)
 
     def test_create_microservice_renders_template(self):
         with tempfile.TemporaryDirectory() as tmp:

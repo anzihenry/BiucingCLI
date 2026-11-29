@@ -1,32 +1,69 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+if [[ "${BIUCING_DEV_CONTAINER:-}" = 1 ]]; then
+  case "${1:-help}" in
+    bootstrap) go mod download; ./scripts/dev-certs; exec ./scripts/check proto ;;
+    certs) exec ./scripts/dev-certs ;;
+    doctor) exec ./scripts/check doctor ;;
+    verify) exec ./scripts/check ;;
+    lint|test|build|proto|tidy) exec ./scripts/check "$1" ;;
+    dev|up|run) ./scripts/dev-certs; exec ./scripts/dev-process start ;;
+    dev-stop) exec ./scripts/dev-process stop ;;
+    logs) exec tail -n 100 -f .cache/air.log ;;
+    debug) ./scripts/dev-process stop; ./scripts/dev-certs; ./scripts/check debug-build; exec dlv exec ./bin/debug-server --headless --listen=127.0.0.1:2345 --api-version=2 --accept-multiclient ;;
+    dev-shell) exec bash ;;
+    help) echo 'Container commands: bootstrap certs doctor verify lint test build proto tidy dev dev-stop logs debug dev-shell'; exit 0 ;;
+    *) echo 'Run database, migration, image and Compose commands on the host.' >&2; exit 2 ;;
+  esac
+fi
+root="$(pwd -P)"
 id="$(printf '%s' "$root" | cksum | awk '{print $1}')"
 if [ "${DOCKER_VARIANT:-alpine}" = ubuntu ]; then export BUILDER_IMAGE="${BUILDER_IMAGE:-public.ecr.aws/docker/library/golang:1.26.8}" RUNTIME_IMAGE="${RUNTIME_IMAGE:-public.ecr.aws/docker/library/ubuntu:26.04}"; fi
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-{{SERVICE_NAME}}-$id}"
 export IMAGE="${IMAGE:-$COMPOSE_PROJECT_NAME}"
-export LOCAL_UID="$(id -u)"
-export LOCAL_GID="$(id -g)"
+export LOCAL_UID="${LOCAL_UID:-$(id -u)}"
+export LOCAL_GID="${LOCAL_GID:-$(id -g)}"
 export TAG="${TAG:-dev}"
 export HOST_PORT="${HOST_PORT:-0}"
 export HOST_HTTP_PORT="${HOST_HTTP_PORT:-0}"
 export HOST_GRPC_PORT="${HOST_GRPC_PORT:-0}"
 compose=(docker compose --project-name "$COMPOSE_PROJECT_NAME" -f compose.dev.yaml)
-run=("${compose[@]}" run --rm --no-deps app-dev)
+run=("${compose[@]}" exec -T)
+# Explicit host overrides apply to exec processes without recreating the editor.
+for key in OTEL_EXPORTER_OTLP_ENDPOINT ROTATE_LOCAL_CERTS; do
+  if declare -p "$key" >/dev/null 2>&1; then export "$key"; run+=(--env "$key"); fi
+done
+run+=(app-dev)
+ensure_dev() {
+  if ! "${compose[@]}" ps --status running --services | grep -qx app-dev; then
+    "${compose[@]}" run --rm --no-deps --user 0 app-dev ./scripts/init-workspace
+    "${compose[@]}" up -d --no-deps app-dev
+  fi
+}
+prepare_services() {
+  "${run[@]}" ./scripts/dev-certs
+  if [[ "{{DATABASE}}" = postgres ]]; then ./scripts/task migrate; fi
+  if [[ "{{CACHE}}" = redis ]]; then "${compose[@]}" up -d redis; fi
+  "${compose[@]}" up -d otel-collector
+}
 case "${1:-help}" in
- bootstrap) ./scripts/local-ca; "${compose[@]}" build app-dev; "${compose[@]}" run --rm --no-deps --user 0 app-dev ./scripts/init-workspace ;;
- dev|up) "${compose[@]}" up -d app-dev otel-collector; "${compose[@]}" port app-dev {{HTTP_PORT}} ;;
+ bootstrap) "${compose[@]}" build app-dev; "${compose[@]}" run --rm --no-deps --user 0 app-dev ./scripts/init-workspace; "${compose[@]}" up -d --no-deps app-dev; "${run[@]}" ./scripts/task bootstrap ;;
+ editor-bootstrap) ./scripts/devcontainer-config; ensure_dev; "${run[@]}" ./scripts/task bootstrap; prepare_services ;;
+ certs) ensure_dev; "${run[@]}" ./scripts/dev-certs ;;
+ devcontainer-config) exec ./scripts/devcontainer-config ;;
+ dev|up|run) ensure_dev; prepare_services; "${run[@]}" ./scripts/dev-process start; "${compose[@]}" port app-dev {{HTTP_PORT}}; "${compose[@]}" port app-dev {{GRPC_PORT}} ;;
+ dev-stop) ensure_dev; "${run[@]}" ./scripts/dev-process stop ;;
+ debug) ensure_dev; prepare_services; "${run[@]}" ./scripts/task debug ;;
  down|clean) "${compose[@]}" down --remove-orphans ;;
  clean-worktree) if [ "${CONFIRM_DELETE_DATA:-}" != yes ]; then echo 'Set CONFIRM_DELETE_DATA=yes to delete this project data and caches.' >&2; exit 2; fi; "${compose[@]}" down --volumes --remove-orphans ;;
  telemetry) "${compose[@]}" --profile observability up -d otel-collector ;;
- logs) "${compose[@]}" logs -f ;;
- doctor) docker info >/dev/null; "${compose[@]}" config --quiet; "${run[@]}" ./scripts/check proto; "${run[@]}" ./scripts/doctor ;;
- verify) "${run[@]}" ./scripts/check ;;
- lint|test|build|proto|tidy) "${run[@]}" ./scripts/check "$1" ;;
- run) "${compose[@]}" run --rm --service-ports app-dev ;;
- dev-shell) "${run[@]}" bash ;;
- image|docker-build) "${run[@]}" ./scripts/check proto
+ logs) ensure_dev; "${run[@]}" tail -n 100 -f .cache/air.log ;;
+ doctor) docker info >/dev/null; "${compose[@]}" config --quiet; ensure_dev; "${run[@]}" ./scripts/check doctor ;;
+ verify) ensure_dev; "${run[@]}" ./scripts/check ;;
+ lint|test|build|proto|tidy) ensure_dev; "${run[@]}" ./scripts/check "$1" ;;
+ dev-shell) ensure_dev; "${compose[@]}" exec app-dev bash ;;
+ image|docker-build) ensure_dev; "${run[@]}" ./scripts/check proto
  docker build ${DOCKER_PLATFORM:+--platform=$DOCKER_PLATFORM} --build-arg GOPROXY="${GOPROXY:-https://proxy.golang.org,direct}" --build-arg GOSUMDB="${GOSUMDB:-sum.golang.org}" --build-arg BUILDER_IMAGE="${BUILDER_IMAGE:-golang:1.26.8-alpine}" --build-arg RUNTIME_IMAGE="${RUNTIME_IMAGE:-alpine:3.23.6}" --build-arg VERSION="${VERSION:-dev}" --build-arg COMMIT="${COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}" --build-arg BUILT_AT="${BUILT_AT:-$(date -u +%FT%TZ)}" -t "$IMAGE:$TAG" . ;;
  docker-run) runtime=(docker compose --project-name "$COMPOSE_PROJECT_NAME-runtime" -f compose.yaml); if [ "{{DATABASE}}" = postgres ]; then "${runtime[@]}" up -d --wait postgres; "${runtime[@]}" run --rm --no-deps -e MIGRATION_DSN="${MIGRATION_DSN:-postgres://{{SERVICE_NAME}}_migrator:local-migrate-only@postgres:5432/{{SERVICE_NAME}}?sslmode=disable}" --entrypoint /app/migrate {{SERVICE_NAME}}; fi; "${runtime[@]}" up -d ;;
  docker-push) docker push "$IMAGE:$TAG" ;;
@@ -34,6 +71,6 @@ case "${1:-help}" in
  integration) [ "{{DATABASE}}" = postgres ] || exit 0; ./scripts/task migrate; "${compose[@]}" run --rm --no-deps -e TEST_DATABASE_DSN="postgres://{{SERVICE_NAME}}_app:local-app-only@postgres:5432/{{SERVICE_NAME}}?sslmode=disable" -e TEST_MIGRATION_DSN="postgres://{{SERVICE_NAME}}_migrator:local-migrate-only@postgres:5432/{{SERVICE_NAME}}?sslmode=disable" app-dev go test -race -count=1 ./internal/database ./internal/migration ;;
  worktree-compose-config) "${compose[@]}" config ;;
  worktree-info|worktree-doctor) printf 'Worktree: %s\nCompose project: %s\nImage: %s:%s\n' "$root" "$COMPOSE_PROJECT_NAME" "$IMAGE" "$TAG"; "${compose[@]}" ps ;;
- help) for command in bootstrap dev verify integration image migrate up down logs telemetry doctor lint test build proto tidy run dev-shell docker-build docker-run docker-push clean worktree-info worktree-doctor worktree-compose-config clean-worktree help; do printf "./scripts/task %s (make %s)\n" "$command" "$command"; done ;;
+ help) for command in bootstrap editor-bootstrap devcontainer-config dev dev-stop debug certs verify integration image migrate up down logs telemetry doctor lint test build proto tidy run dev-shell docker-build docker-run docker-push clean worktree-info worktree-doctor worktree-compose-config clean-worktree help; do printf "./scripts/task %s (make %s)\n" "$command" "$command"; done ;;
  *) echo 'Unknown task' >&2;exit 2 ;;
 esac

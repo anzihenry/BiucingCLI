@@ -1,0 +1,26 @@
+{
+  "name": "{{PROJECT_NAME}} development",
+  "dockerComposeFile": ["../compose.dev.yaml", "compose.local.yaml"],
+  "service": "frontend-dev",
+  "workspaceFolder": "/workspace",
+  "initializeCommand": ["make", "devcontainer-config"],
+  "remoteUser": "node",
+  "updateRemoteUserUID": false,
+  "overrideCommand": false,
+  "shutdownAction": "none",
+  "postCreateCommand": "make install",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"],
+      "settings": {
+        "eslint.workingDirectories": [
+          {
+            "mode": "auto"
+          }
+        ],
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      }
+    }
+  }
+}

@@ -1,3 +1,18 @@
+# Bootstrap/help/diagnostics remain accessible before project tools are installed.
+.DEFAULT_GOAL := help
+APPLE_SETUP_GOALS := bootstrap tools-install tools-doctor help worktree-info worktree-doctor clean-worktree
+APPLE_REQUESTED_GOALS := $(if $(MAKECMDGOALS),$(MAKECMDGOALS),help)
+APPLE_WRAP := $(if $(filter-out $(APPLE_SETUP_GOALS),$(APPLE_REQUESTED_GOALS)),$(if $(filter 1,$(APPLE_TOOLS_READY)),,1))
+ifeq ($(APPLE_WRAP),1)
+ifneq ($(filter bootstrap tools-install,$(APPLE_REQUESTED_GOALS)),)
+$(error Run bootstrap/tools-install separately before development targets)
+endif
+.PHONY: $(APPLE_REQUESTED_GOALS)
+$(firstword $(APPLE_REQUESTED_GOALS)):
+	@./scripts/tools exec ./scripts/project-lock $(MAKE) APPLE_TOOLS_READY=1 $(APPLE_REQUESTED_GOALS)
+$(filter-out $(firstword $(APPLE_REQUESTED_GOALS)),$(APPLE_REQUESTED_GOALS)): $(firstword $(APPLE_REQUESTED_GOALS))
+	@:
+else
 SHELL := /bin/zsh
 # SDK resolution and generated graphs are shared by the four shells.
 .NOTPARALLEL:
@@ -12,7 +27,7 @@ ifeq ($(filter $(PLATFORM),ios macos watchos tvos),)
 $(error PLATFORM must be ios, macos, watchos or tvos)
 endif
 endif
-WORKTREE_ROOT ?= $(shell git rev-parse --show-toplevel 2>/dev/null || pwd)
+WORKTREE_ROOT := $(shell pwd -P)
 WORKTREE_LABEL ?= $(shell basename "$(WORKTREE_ROOT)" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$$//')
 WORKTREE_ID ?= $(shell printf '%s' "$(WORKTREE_ROOT)" | shasum | cut -c1-8)
 WORKTREE_SLUG ?= $(APP_NAME)-$(WORKTREE_ID)
@@ -31,9 +46,10 @@ DEBUG_BUNDLE_SUFFIX ?= .$(WORKTREE_ID)
 EFFECTIVE_BUNDLE_IDENTIFIER ?= {{BUNDLE_IDENTIFIER}}.$(PLATFORM)$(DEBUG_BUNDLE_SUFFIX)
 RELEASE_BUNDLE_IDENTIFIER := {{BUNDLE_IDENTIFIER}}.$(PLATFORM)
 TUIST_DEBUG_BUNDLE_SUFFIX := $(DEBUG_BUNDLE_SUFFIX)
-XCODEBUILD := xcodebuild -derivedDataPath $(DERIVED_DATA_PATH)
-TUIST_ENV := HOME=$(TUIST_HOME) XDG_CACHE_HOME=$(TUIST_XDG_CACHE_HOME) XDG_STATE_HOME=$(TUIST_XDG_STATE_HOME) XDG_CONFIG_HOME=$(TUIST_XDG_CONFIG_HOME) TMPDIR=$(TUIST_TMPDIR)
-TEST_DESTINATION ?= $(shell ./scripts/test-destination $(PLATFORM) 2>/dev/null)
+XCODEBUILD := xcodebuild -derivedDataPath "$(DERIVED_DATA_PATH)"
+TUIST_ENV := HOME="$(TUIST_HOME)" XDG_CACHE_HOME="$(TUIST_XDG_CACHE_HOME)" XDG_STATE_HOME="$(TUIST_XDG_STATE_HOME)" XDG_CONFIG_HOME="$(TUIST_XDG_CONFIG_HOME)" TMPDIR="$(TUIST_TMPDIR)"
+TEST_DESTINATION ?=
+export TEST_DESTINATION
 
 export TUIST_HOME
 export TUIST_XDG_CACHE_HOME
@@ -43,15 +59,21 @@ export TUIST_TMPDIR
 export DEBUG_BUNDLE_SUFFIX
 export TUIST_DEBUG_BUNDLE_SUFFIX
 
-.PHONY: components-bootstrap components-resolve component-test di-test build-all test-all bootstrap doctor generate release-generate release-identity-check clean build test lint verify format core-build core-test core-swift-test release-doctor archive beta release worktree-info worktree-doctor clean-worktree help
+.PHONY: doctor-sdk-all doctor-all release-tools-install components-bootstrap components-resolve component-test di-test build-all test-all bootstrap doctor generate release-generate release-identity-check clean build test lint verify format core-build core-test core-swift-test release-doctor archive beta release worktree-info worktree-doctor clean-worktree help
 
 bootstrap:
-	$(TUIST_ENV) WORKTREE_ID=$(WORKTREE_ID) ./scripts/bootstrap
+	WORKTREE_ID=$(WORKTREE_ID) ./scripts/bootstrap
 
 doctor:
-	$(TUIST_ENV) WORKTREE_ID=$(WORKTREE_ID) ./scripts/doctor
+	WORKTREE_ID=$(WORKTREE_ID) ./scripts/doctor
 
-generate: components-resolve
+doctor-all:
+	WORKTREE_ID=$(WORKTREE_ID) ./scripts/doctor --all
+
+doctor-sdk-all:
+	WORKTREE_ID=$(WORKTREE_ID) ./scripts/doctor --all --sdk-only
+
+generate: doctor-sdk-all components-resolve
 	mkdir -p "$(TUIST_HOME)" "$(TUIST_XDG_CACHE_HOME)" "$(TUIST_XDG_STATE_HOME)" "$(TUIST_XDG_CONFIG_HOME)" "$(TUIST_TMPDIR)"
 	$(TUIST_ENV) tuist install
 	$(TUIST_ENV) tuist generate --no-open
@@ -65,25 +87,27 @@ release-identity-check:
 	./scripts/verify-release-identity workspace
 
 clean:
-	tuist clean
+	$(TUIST_ENV) tuist clean
 
-build: components-resolve
+build: doctor components-resolve
+	@destination="$$(TEST_DESTINATION='$(TEST_DESTINATION)' ./scripts/test-destination $(PLATFORM))" || exit $$?; \
 	$(XCODEBUILD) \
 		-workspace {{PROJECT_NAME}}.xcworkspace \
 		-scheme $(SCHEME) \
-		-destination '$(TEST_DESTINATION)' \
+		-destination "$$destination" \
 		build
 
-test: components-resolve
+test: doctor components-resolve
+	@destination="$$(TEST_DESTINATION='$(TEST_DESTINATION)' ./scripts/test-destination $(PLATFORM))" || exit $$?; \
 	$(XCODEBUILD) \
 		-workspace {{PROJECT_NAME}}.xcworkspace \
 		-scheme $(SCHEME) \
-		-destination '$(TEST_DESTINATION)' \
+		-destination "$$destination" \
 		test
 
 lint:
 	mkdir -p "$(SWIFTLINT_CACHE)"
-	swiftlint lint --cache-path $(SWIFTLINT_CACHE)
+	swiftlint lint --cache-path "$(SWIFTLINT_CACHE)"
 
 core-build:
 	cmake -S Shared/Core -B "$(CORE_BUILD_PATH)" -DCMAKE_BUILD_TYPE=Release -DBIUCING_CORE_BUILD_TESTS=ON
@@ -95,26 +119,26 @@ core-test: core-build
 core-swift-test:
 	swift test --package-path Shared/Core --scratch-path "$(CORE_SWIFT_BUILD_PATH)"
 
-verify: doctor lint core-test core-swift-test component-test di-test test-all build-all
+verify: doctor-all lint core-test core-swift-test component-test di-test test-all build-all
 
 format:
 	mkdir -p "$(SWIFTFORMAT_CACHE)"
-	swiftformat . --cache $(SWIFTFORMAT_CACHE)
+	swiftformat . --cache "$(SWIFTFORMAT_CACHE)"
 
 release-doctor:
-	fastlane release_doctor
+	BUNDLE_FROZEN=true BUNDLE_PATH="$(CURDIR)/.bundle/gems" bundle exec fastlane release_doctor
 
 archive:
 	@if [ -n "$(DEBUG_BUNDLE_SUFFIX)" ]; then printf '%s\n' "Archive ignores DEBUG_BUNDLE_SUFFIX=$(DEBUG_BUNDLE_SUFFIX) and uses $(RELEASE_BUNDLE_IDENTIFIER)."; fi
-	DEBUG_BUNDLE_SUFFIX= fastlane archive
+	DEBUG_BUNDLE_SUFFIX= BUNDLE_FROZEN=true BUNDLE_PATH="$(CURDIR)/.bundle/gems" bundle exec fastlane archive
 
 beta:
 	@if [ -n "$(DEBUG_BUNDLE_SUFFIX)" ]; then printf '%s\n' "Beta delivery ignores DEBUG_BUNDLE_SUFFIX=$(DEBUG_BUNDLE_SUFFIX) and uses $(RELEASE_BUNDLE_IDENTIFIER)."; fi
-	DEBUG_BUNDLE_SUFFIX= fastlane beta
+	DEBUG_BUNDLE_SUFFIX= BUNDLE_FROZEN=true BUNDLE_PATH="$(CURDIR)/.bundle/gems" bundle exec fastlane beta
 
 release:
 	@if [ -n "$(DEBUG_BUNDLE_SUFFIX)" ]; then printf '%s\n' "App Store delivery ignores DEBUG_BUNDLE_SUFFIX=$(DEBUG_BUNDLE_SUFFIX) and uses $(RELEASE_BUNDLE_IDENTIFIER)."; fi
-	DEBUG_BUNDLE_SUFFIX= fastlane release
+	DEBUG_BUNDLE_SUFFIX= BUNDLE_FROZEN=true BUNDLE_PATH="$(CURDIR)/.bundle/gems" bundle exec fastlane release
 
 worktree-info:
 	@printf '%s\n' "Project: {{PROJECT_NAME}}"
@@ -150,15 +174,15 @@ worktree-doctor:
 	@printf '%s\n' "Apple worktree isolation looks ready."
 
 clean-worktree:
-	rm -rf "$(DERIVED_DATA_PATH)" "$(SWIFTPM_BUILD_PATH)" "$(CORE_BUILD_PATH)" "$(CORE_SWIFT_BUILD_PATH)" "$(TUIST_HOME)" "$(TUIST_XDG_CACHE_HOME)" "$(TUIST_XDG_STATE_HOME)" "$(TUIST_XDG_CONFIG_HOME)" "$(TUIST_TMPDIR)" "$(SWIFTLINT_CACHE)" "$(SWIFTFORMAT_CACHE)"
+	./scripts/project-lock ./scripts/clean-worktree "$(DERIVED_DATA_PATH)" "$(SWIFTPM_BUILD_PATH)" "$(CORE_BUILD_PATH)" "$(CORE_SWIFT_BUILD_PATH)" "$(TUIST_HOME)" "$(TUIST_XDG_CACHE_HOME)" "$(TUIST_XDG_STATE_HOME)" "$(TUIST_XDG_CONFIG_HOME)" "$(TUIST_TMPDIR)" "$(SWIFTLINT_CACHE)" "$(SWIFTFORMAT_CACHE)"
 
 help:
 	@printf '%s\n' "Component commands:" "  make components-bootstrap  Publish initial static SDKs and lock" "  make components-resolve    Resolve verified binaries" "  make component-test        Test component source" "  make di-test               Validate SafeDI and invalid graphs" "  make build-all test-all    Verify all four shells" "  make build PLATFORM=macos  Select one shell"
 	@printf '%s\n' "Shared C++ commands:" "  make core-build       Build portable C++20 core with CMake" "  make core-test        Test the C boundary on the host" "  make core-swift-test  Test the Swift wrapper on the host"
-	@printf '%s\n' "Common commands:" "  make bootstrap  Prepare project dependencies and tooling" "  make doctor     Check the local environment" "  make lint       Run static checks" "  make test       Run automated tests" "  make verify     Run the template quality gate" "  make build      Build the project" "  make clean      Remove generated build state" "  make help       Show this command contract"
+	@printf '%s\n' "Common commands:" "  make bootstrap  Prepare project dependencies and tooling" "  make doctor     Check the selected platform" "  make doctor-all Check all four platforms and simulators" "  make lint       Run static checks" "  make test       Run automated tests" "  make verify     Run the template quality gate" "  make build      Build the project" "  make clean      Remove generated build state" "  make help       Show this command contract"
 
 # Explicit first publication. Subsequent changes require a new immutable version.
-components-bootstrap:
+components-bootstrap: doctor-sdk-all
 	./scripts/components build --version 0.1.0
 	./scripts/components lock
 	./scripts/components resolve
@@ -179,3 +203,16 @@ build-all:
 
 test-all:
 	@for platform in ios macos watchos tvos; do $(MAKE) test PLATFORM=$$platform || exit $$?; done
+
+# Project CLI versions are activated automatically; Xcode supplies Swift and SDKs.
+.PHONY: tools-install tools-doctor
+tools-install:
+	./scripts/tools install
+
+tools-doctor:
+	./scripts/tools doctor
+
+release-tools-install:
+	BUNDLE_FROZEN=true BUNDLE_PATH="$(CURDIR)/.bundle/gems" bundle install
+
+endif

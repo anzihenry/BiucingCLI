@@ -1,14 +1,19 @@
 # {{PROJECT_NAME}}
 
 Service-facing backend: versioned Protobuf/gRPC, mandatory mTLS, explicit method authorization,
-optional PostgreSQL. Production delivery/HA and resilient outbound clients remain later stages.
+optional PostgreSQL. Production deployment contracts are documented separately below.
 
 ## Workload identity
 
-`bootstrap` creates a local-only CA and server/client certificates using pinned Smallstep CLI.
-Private files stay in .secrets and are neither committed nor copied into images. Existing credentials
-are preserved; `ROTATE_LOCAL_CERTS=yes ./scripts/local-ca` renews the leaves under the same local CA.
-Local leaves expire after 24 hours. Never use this CA for production.
+`bootstrap` creates a local-only CA and server/client certificates with OpenSSL inside the
+non-root development container. Private files stay in .secrets and are neither committed nor
+copied into images. Initialization/dev checks chains, key pairs, identities and expiration.
+Healthy leaves with at least one hour remaining are preserved; missing, invalid or expiring
+leaves are renewed under the same CA. Local leaves expire after 24 hours.
+`ROTATE_LOCAL_CERTS=yes make certs` explicitly renews them; `scripts/local-ca` is a compatibility
+wrapper. Renewal stops Air before replacing files; restart a running debugger yourself.
+An incomplete/mismatched/expiring CA fails with recovery instructions, never silently changes trust.
+Never use this CA for production.
 
 Every RPC, including health, requires a valid client certificate. TLS 1.3 verifies chains/client EKU;
 identity comes from exactly one verified SPIFFE URI SAN. CN and identity metadata are not trusted.
@@ -29,13 +34,13 @@ metadata to another RPC. Pure service calls carry only workload identity and do 
 Web strips terminal X-User-* input; future outbound adapters construct context only from verified Principal.
 
 `cmd/rpc-probe` demonstrates a consumer importing only api/gen/go, never server internal packages.
-Run it in a dev container or with Go, using RPC_TARGET and the local client credentials. Production
+Run `go run ./cmd/rpc-probe` inside `make dev-shell`, using RPC_TARGET and the local client credentials. Production
 clients verify the service DNS/SAN and trusted CA; they must never disable verification.
 
 ## RPC contract
 
 Protobuf package {{PROTO_PACKAGE}} is versioned; consumers pin a published module revision and import
-{{MODULE_NAME}}/api/gen/go/service/v1. Buf plugins are pinned. `scripts/check proto` regenerates clients;
+{{MODULE_NAME}}/api/gen/go/service/v1. Buf plugins are pinned in Dockerfile.dev and run locally inside the container. `make proto` regenerates clients;
 CI lints and compares against the real committed api/baseline schema with Buf FILE breaking rules.
 Commit generated api/gen/go files when publishing a module/tag so external consumers can import them.
 Baselines change only with reviewed releases. Never reuse field numbers; reserve removed names/numbers.
@@ -57,7 +62,7 @@ Docker + Compose + Git + Bash are sufficient; Make is an optional wrapper.
 `integration` starts isolated PostgreSQL and runs real database tests when enabled.
 `./scripts/verify-container` uses a new project and removes only its own containers/volumes on exit.
 
-Worktree path determines project, volume, cache and image names. Dev containers use your UID/GID.
+Worktree path determines project, volume, cache and image names. The named developer user uses your non-root UID/GID.
 Air sends SIGINT and waits before rebuilding. `down` retains data. Only
 `CONFIRM_DELETE_DATA=yes ./scripts/task clean-worktree` removes this project's data/cache.
 Never use that command against a production project. No database/admin ports are published.
@@ -209,3 +214,61 @@ Micro 开发 Compose 已提供 Collector。Collector/指标端口不映射公网
 ## Kubernetes 参考部署（P5）
 
 [集群部署契约](deploy/kubernetes/README.md)提供 Kustomize、三副本/可选 HPA、独立迁移、发布回退与容量模型；[演练清单](deploy/kubernetes/DRILLS.md)用于实际节点/AZ/数据库切换验收。复用 P4 镜像，Docker 开发流程不变。清单校验不代表高可用已经实测。
+
+## Development environment
+
+Host prerequisites: Docker Engine, Compose 2.24.4+ (local overlay uses `!override`), Git and Bash.
+Make is an optional wrapper for scripts/task. Go, Air, Buf, both Protobuf generators,
+golangci-lint, gopls and Delve are installed in Dockerfile.dev. No host Go/tool-version manager
+or host Protobuf compiler is needed.
+
+### First use and daily commands
+
+`make bootstrap` builds the image, initializes dedicated cache/home volume ownership, starts
+persistent app-dev, downloads Go dependencies into mounted caches, checks local certificates
+and generates protocol code. `make dev` prepares optional PostgreSQL and a separate migration
+job, optional Redis and OTel Collector, then starts Air in app-dev. The default database=none
+path does not start PostgreSQL or run migrations. Services remain independently managed.
+
+Host `make test`, `make build`, `make verify`, `make proto` and `make dev-shell` reuse app-dev.
+Inside the container, these commands run tools directly. `make logs` follows Air output;
+`make dev-stop` stops Air and its server while keeping the shared container alive.
+Database, integration, image and Compose tasks run from a host terminal.
+
+Use VS Code **Reopen in Container** for the same environment. Host initialization generates
+ignored .devcontainer/compose.local.yaml with the CLI project identity, UID/GID and HTTP/gRPC
+port bindings, initializes dependencies/certificates/protocol code and prepares supporting services.
+Run `make dev` explicitly in the editor terminal. Closing the editor leaves the container running.
+Generated project paths determine isolated default names. Both host ports default to random
+loopback ports; `make dev` prints both. Use consistent HOST_HTTP_PORT/HOST_GRPC_PORT,
+COMPOSE_PROJECT_NAME and nonzero LOCAL_UID/LOCAL_GID overrides for editor and CLI.
+
+After Dockerfile changes run `make bootstrap` again and reconnect the editor; this can recreate
+app-dev. `make down` preserves data/cache; clean-worktree requires explicit deletion confirmation.
+Sources are bind-mounted. Named home, Go module/build and lint caches are shared; Buf uses the
+persistent home cache. Initialization never recursively changes source ownership.
+
+### Protocol generation and hot reload
+
+Air rebuilds through `scripts/check air-build`, which first runs Buf with pinned local generators.
+Editing .proto or Buf YAML therefore updates generated Go before compiling. api/gen is excluded
+from Air watches to prevent regeneration loops. Generation uses a temporary output directory;
+a failed generation leaves existing api/gen/go intact. Successful generation syncs changed bytes
+and removes obsolete outputs. Make/Air build, test, lint and generation tasks share a lock across
+generation and compilation, preventing one task from deleting files another task is compiling.
+Use these tasks for concurrent work; raw Go/Buf commands do not acquire the lock.
+
+Protocol generation needs no remote Buf plugins after image creation. Initial Go dependency
+installation still needs network access. Publish generated api/gen/go with your API module.
+
+### HTTP/gRPC debugging
+
+In the container editor choose **Debug API (stop Air first)** and press F5. The preparation task
+stops Air, checks certificates, generates protocol code and builds a debug binary under the same
+lock. Delve runs that binary with the configured HTTP/gRPC ports and mandatory mTLS intact.
+Alternatively, `make debug` starts headless Delve; choose the container-only Attach configuration.
+The debug port listens only on container loopback 2345 and is not published to the host.
+
+Set breakpoints in HTTP handlers or gRPC methods, and invoke gRPC with `go run ./cmd/rpc-probe`
+from another container terminal. Supporting services must be prepared before in-container debug
+(editor initialization does this). Stop debugging before `make dev` resumes Air.

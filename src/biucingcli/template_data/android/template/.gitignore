@@ -34,3 +34,5 @@ dependencies/overrides.local.json
 
 wear/build/
 tv/build/
+
+.bundle/

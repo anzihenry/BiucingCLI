@@ -4,13 +4,18 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       args:
+        LOCAL_UID: ${LOCAL_UID:-1000}
+        LOCAL_GID: ${LOCAL_GID:-1000}
         GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
         GOSUMDB: ${GOSUMDB:-sum.golang.org}
-    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    user: developer
+    init: true
     working_dir: /workspace
-    command: bash -c "./scripts/check proto && exec air -c .air.toml"
+    command: ["sleep", "infinity"]
     environment:
-      HOME: /tmp
+      BIUCING_DEV_CONTAINER: "1"
+      HOME: /home/developer
+      BUF_CACHE_DIR: /home/developer/.cache/buf
       GOFLAGS: -buildvcs=false
       LOCAL_UID: "${LOCAL_UID:-1000}"
       LOCAL_GID: "${LOCAL_GID:-1000}"
@@ -27,6 +32,7 @@ services:
     stop_grace_period: 30s
     volumes:
       - .:/workspace
+      - micro-service-home:/home/developer
       - micro-service-go-build:/workspace/.cache/go-build
       - micro-service-go-mod:/workspace/.cache/go-mod
       - micro-service-golangci-lint:/workspace/.cache/golangci-lint
@@ -39,6 +45,7 @@ services:
       - ./deploy/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
 
 volumes:
+  micro-service-home:
   postgres-data:
   micro-service-go-build:
   micro-service-go-mod:

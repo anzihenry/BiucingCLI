@@ -220,7 +220,14 @@
     "scripts/kube-capacity",
     "scripts/kube-evidence",
     "scripts/verify-kubernetes",
-    ".github/workflows/kubernetes.yml"
+    ".github/workflows/kubernetes.yml",
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/compose.local.yaml",
+    ".vscode/launch.json",
+    ".vscode/tasks.json",
+    "scripts/dev-process",
+    "scripts/devcontainer-config",
+    "scripts/dev-certs"
   ],
   "rule": "microservice",
   "derived_outputs": [

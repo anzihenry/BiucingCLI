@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+for value in "${LOCAL_UID:-}" "${LOCAL_GID:-}"; do
+  case "$value" in ''|0|*[!0-9]*) echo 'Use non-root LOCAL_UID and LOCAL_GID.' >&2; exit 2;; esac
+done
+mkdir -p .secrets .devcontainer
+# Escape sed replacement metacharacters in explicitly supplied local URLs.
+escape() { printf '%s' "$1" | sed 's/[\&|]/\\&/g'; }
+sed -e "s|http://localhost:5556/dex|$(escape "$OIDC_ISSUER")|g" \
+    -e "s|http://localhost:8080/auth/callback|$(escape "$OIDC_CALLBACK")|g" \
+    deploy/dex.yaml > .secrets/dex.yaml
+[[ "${1:-}" != dex ]] || exit 0
+quote() { printf '%s' "$1" | sed "s/'/''/g"; }
+cat > .devcontainer/compose.local.yaml <<EOF
+# Generated local identity; do not commit.
+name: '$(quote "$COMPOSE_PROJECT_NAME")'
+services:
+  app-dev:
+    build:
+      args:
+        LOCAL_UID: '$LOCAL_UID'
+        LOCAL_GID: '$LOCAL_GID'
+    environment:
+      LOCAL_UID: '$LOCAL_UID'
+      LOCAL_GID: '$LOCAL_GID'
+      OIDC_ISSUER: '$(quote "$OIDC_ISSUER")'
+      OIDC_AUTHORIZE_URL: '$(quote "$OIDC_AUTHORIZE_URL")'
+      WEB_ORIGIN: '$(quote "$WEB_ORIGIN")'
+      OIDC_CALLBACK: '$(quote "$OIDC_CALLBACK")'
+    ports: !override
+      - '127.0.0.1:$HOST_PORT:{{HTTP_PORT}}'
+  dex:
+    ports: !override
+      - '127.0.0.1:$IDP_PORT:5556'
+EOF

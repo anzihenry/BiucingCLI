@@ -2,7 +2,7 @@
 title: "Apple 团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-28
 ---
 
 <a id="apple-team-environment-standard"></a>
@@ -115,7 +115,7 @@ SafeDI 2.0.0 CLI 检查组件内部和壳公开构造图。图描述不进入 SD
 <a id="brewfile"></a>
 ### `Brewfile`
 
-包含 mise、xcodes、swiftlint、swiftformat、fastlane；可选 gh、jq、xcbeautify。
+包含 mise、xcodes、CMake、Python、swiftlint、swiftformat 等工作站工具。Tuist 由 mise 固定，fastlane 由 Gemfile/Gemfile.lock 固定，不再通过 Homebrew 重复安装。
 
 <a id="misetoml"></a>
 ### `.mise.toml`
@@ -125,12 +125,12 @@ SafeDI 2.0.0 CLI 检查组件内部和壳公开构造图。图描述不进入 SD
 <a id="makefile-1"></a>
 ### `Makefile`
 
-定义 bootstrap、doctor、generate、clean、build、test、test-ui、lint、format、beta、release。
+定义 bootstrap、doctor、generate、clean、build、test、lint、format、beta、release。
 
 <a id="scriptsbootstrap"></a>
 ### `scripts/bootstrap`
 
-检查完整 Xcode 和活动 developer directory；从 Brewfile 安装工具，用 mise 安装固定运行时，安装/激活 Tuist，解析 Swift 包，生成 workspace，执行 doctor。
+检查完整 Xcode、有效 developer directory 和首次启动状态；从 Brewfile 安装工具，用 mise 安装固定工具；先检查四平台 SDK，再首次发布组件、锁定依赖并生成 workspace。缺少模拟器设备不阻止工程生成。
 
 <a id="standard-initialization-commands"></a>
 ## 标准初始化命令
@@ -139,8 +139,6 @@ SafeDI 2.0.0 CLI 检查组件内部和壳公开构造图。图描述不进入 SD
 
 ```bash
 xcode-select -p
-brew bundle
-mise install
 make bootstrap
 ```
 
@@ -161,6 +159,7 @@ make doctor
 发布自动化：
 
 ```bash
+make release-tools-install
 make beta
 make release
 ```
@@ -168,7 +167,7 @@ make release
 <a id="standard-make-targets"></a>
 ## 标准 Make 目标
 
-bootstrap 初始化/修复；doctor 检查 Xcode 选择、模拟器、版本、签名前提；generate 按需 tuist install 再 generate；build 用 xcodebuild 构建主 scheme；test 用 xcodebuild test；test-ui 使用固定模拟器；lint 用 swiftlint；format 用 swiftformat；beta/release 调用对应 fastlane lane。
+bootstrap 初始化/修复；doctor 检查当前平台的工具、SDK 和运行目标；doctor-sdk-all 检查四平台 SDK，doctor-all 进一步检查全部运行目标；generate 按需 tuist install 再 generate；build 用 xcodebuild 构建主 scheme；test 用 xcodebuild test；lint 用 swiftlint；format 用 swiftformat；beta/release 调用对应 fastlane lane。
 
 <a id="xcode-version-policy"></a>
 ## Xcode 版本策略
@@ -199,6 +198,7 @@ make test
 发布 CI：
 
 ```bash
+make release-tools-install
 make beta
 make release
 ```
@@ -224,3 +224,14 @@ make release
 ## 默认决策
 
 中型团队默认完整 Xcode、Homebrew、mise、Tuist、组件 SwiftPM/壳精确二进制 SDK 清单、Makefile、fastlane，分别负责原生工具、安装、版本固定、工程生成、依赖、命令和交付。
+
+## 自动工具环境与隔离
+
+普通 Make 开发命令自动执行 mise，无需 shell 激活；缺少固定工具时提示 tools-install。
+`DEVELOPER_DIR` 优先于 xcode-select，脚本不自动切换全局 Xcode 或接受许可。
+模拟器选择读取 simctl JSON，仅选择符合最低部署版本的可用设备；优先最新 runtime、同版本已启动设备。
+`TEST_DESTINATION` 可显式覆盖单平台目标，由 xcodebuild 校验；doctor-all 独立检查各平台。
+
+工程生成和组件写操作使用项目锁；Tuist、DerivedData、SwiftPM 和检查器缓存按实际项目目录隔离。
+清理前校验全部路径，拒绝项目外路径与越界符号链接。CLI 与 Xcode 使用同一个生成 workspace。
+发布前执行 `make release-tools-install`，冻结 Gemfile.lock 并安装到 `.bundle/gems`；发布入口统一使用 bundle exec。

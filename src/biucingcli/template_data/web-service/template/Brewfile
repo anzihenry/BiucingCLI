@@ -1,5 +1,4 @@
-brew "mise"
-brew "go"
-brew "golangci-lint"
+# Optional host utilities; a running Docker engine is required separately.
+brew "docker"
 brew "gh"
 brew "jq"

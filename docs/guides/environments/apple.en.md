@@ -2,7 +2,7 @@
 title: "Apple Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-28
 ---
 
 # Apple Team Environment Standard
@@ -182,7 +182,10 @@ Should include tools such as:
 - `xcodes`
 - `swiftlint`
 - `swiftformat`
-- `fastlane`
+- `cmake`
+- `python@3.12`
+
+Tuist is pinned by mise; fastlane is pinned by Gemfile/Gemfile.lock rather than Homebrew.
 
 Optional:
 
@@ -210,7 +213,6 @@ Should define the standard developer surface:
 - `clean`
 - `build`
 - `test`
-- `test-ui`
 - `lint`
 - `format`
 - `beta`
@@ -224,10 +226,9 @@ Should:
 2. confirm the active developer directory;
 3. install `Homebrew` dependencies from `Brewfile`;
 4. install pinned runtimes with `mise`;
-5. install or activate `Tuist`;
-6. resolve Swift packages;
-7. generate the workspace with `Tuist`;
-8. run a basic `doctor` check.
+5. check all four platform SDKs before building components;
+6. publish initial component binaries and lock dependencies;
+7. generate the workspace with `Tuist`. Simulator devices are not required for generation.
 
 ## Standard Initialization Commands
 
@@ -235,8 +236,6 @@ For a fresh machine, the supported path should be:
 
 ```bash
 xcode-select -p
-brew bundle
-mise install
 make bootstrap
 ```
 
@@ -257,6 +256,7 @@ make doctor
 For release automation:
 
 ```bash
+make release-tools-install
 make beta
 make release
 ```
@@ -266,11 +266,12 @@ make release
 Recommended definitions:
 
 - `make bootstrap`: one-time or recovery setup.
-- `make doctor`: verify Xcode selection, simulator availability, tool versions, signing prerequisites.
+- `make doctor`: verify tools, SDKs and the run destination for the selected platform.
+- `make doctor-sdk-all`: check SDKs for all four platforms without requiring devices.
+- `make doctor-all`: also check compatible run destinations for every platform.
 - `make generate`: run `tuist install` if needed, then `tuist generate`.
 - `make build`: build the main app scheme through `xcodebuild`.
 - `make test`: run unit and integration tests through `xcodebuild test`.
-- `make test-ui`: run UI tests on a fixed simulator destination.
 - `make lint`: run `swiftlint`.
 - `make format`: run `swiftformat`.
 - `make beta`: call the `fastlane beta` lane.
@@ -334,6 +335,7 @@ make test
 Release CI should use:
 
 ```bash
+make release-tools-install
 make beta
 make release
 ```
@@ -384,3 +386,14 @@ For a mid-sized Apple team starting now, the default environment standard should
 - `SwiftPM` for component development and exact binary SDK manifests for shell integration;
 - `Makefile` as the human-facing command surface;
 - `fastlane` for signing, beta, and release automation.
+
+## Automatic Tool Environment and Isolation
+
+Development Make targets automatically enter mise; shell activation is unnecessary. Missing pinned tools fail with a tools-install hint.
+DEVELOPER_DIR takes precedence over xcode-select; scripts do not change global Xcode selection or accept licenses.
+Simulator selection reads simctl JSON, filters available devices by deployment target, then prefers the newest runtime and booted devices.
+TEST_DESTINATION overrides a single platform destination and is validated by xcodebuild; doctor-all checks each platform independently.
+
+Project generation and component writes share a project lock. Tuist, DerivedData, SwiftPM and lint caches are isolated by actual project directory.
+Cleanup validates every path before deleting and rejects external paths and escaping symlinks. CLI and Xcode use the same generated workspace.
+Run make release-tools-install before release commands: it freezes Gemfile.lock and installs into .bundle/gems. Release targets use bundle exec.

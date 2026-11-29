@@ -45,6 +45,7 @@ The existing common Make command contract also remains mandatory. Opt into:
 
 - `docker-compose`: `.dockerignore`, `compose.dev.yaml`;
 - `go-backend`: `go.mod`, `go.sum`, `cmd`, `internal`, `configs`, `scripts`;
+- `project-tools`: `.mise.toml`, `scripts/tools` (native built-ins);
 - `native-tools`: `.mise.toml`, `scripts`.
 
 `required_entries` adds template-specific files/directories. Paths must be

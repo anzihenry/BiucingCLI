@@ -2,7 +2,7 @@
 title: "Android Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-28
 ---
 
 # Android Team Environment Standard
@@ -287,9 +287,6 @@ The team should not treat local SDK paths, IDE caches, or generated artifacts as
 Should include tools such as:
 
 - `mise`
-- `android-platform-tools`
-- `openjdk@17`
-- `fastlane`
 
 Optional:
 
@@ -555,6 +552,16 @@ The current template separates its product Gradle build (`app`) from SDK develop
 AARs. Dagger 2.52 generates internal and shell graphs independently; the shared
 C++20 core uses NDK 28.2.13676358 / CMake 3.22.1 through Kotlin/JNI.
 
-Run `make components-bootstrap` before the first product build. See
+`make bootstrap` includes initial component publication; `make components-bootstrap` remains an explicit entrypoint. See
 [Android shell/component architecture](../../engineering/native/android.en.md)
 for boundaries, locking, local binary overrides and verification.
+
+## Template Initialization and IDE Consistency
+
+Make development commands automatically enter mise. Bootstrap checks the compile SDK, Build Tools 34.0.0, NDK 28.2.13676358 and CMake 3.22.1, writes local configuration, initializes components and builds all three shells. Missing packages produce installation instructions; licenses are not accepted automatically.
+
+Close Android Studio before make ide-setup. Setup preserves unrelated local.properties keys. Configure Gradle JDK as GRADLE_LOCAL_JAVA_HOME and Gradle user home as the project's .gradle/user-home. Both Gradle roots validate the actual JDK, SDK and cache paths. Gradle derives the default debug identity from the project directory for both IDE and CLI builds.
+
+make doctor does not require devices. make doctor-device PLATFORM=mobile|wear|tv validates online status, category, API and ABI; multiple devices require ANDROID_SERIAL. install-debug and test-ui share that validation.
+
+Finish builds and close the IDE before cleanup. clean-worktree validates all paths and stops this project's daemons before deleting caches; SDKs, local configuration and component artifacts survive. Release commands use bundle exec fastlane after make release-tools-install.

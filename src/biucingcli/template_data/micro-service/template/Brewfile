@@ -1,7 +1,4 @@
-brew "buf"
+# Optional host utilities; a running Docker engine is required separately.
 brew "docker"
-brew "go"
-brew "golangci-lint"
 brew "grpcurl"
 brew "jq"
-brew "mise"

@@ -195,7 +195,7 @@ OpenTelemetry Collector 作为可选转发设施，不是日志查询或长期�
 ### 9.1 开发
 
 宿主机的必要工具为 Docker Engine/Desktop、Compose 和 Git；Go/Buf/lint/迁移工具在开发镜像内。
-保留可选宿主 Go 调试，但标准验收不依赖宿主 Go、Homebrew 或 mise。
+自定义宿主 Go 调试不属于模板支持的环境契约；标准验收不依赖宿主 Go、Homebrew 或 mise。
 建议统一文件：`Dockerfile.dev`、`Dockerfile`、`compose.yaml`、`compose.dev.yaml`、`compose.prod.yaml`。
 生产 `compose.prod.yaml` 独立使用，禁止与开发文件叠加，避免继承源码挂载或调试端口。
 

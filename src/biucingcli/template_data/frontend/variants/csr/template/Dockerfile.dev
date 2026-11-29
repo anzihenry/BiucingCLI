@@ -1,6 +1,13 @@
 ARG DEV_BASE_IMAGE=node:24.19.0-bookworm
 FROM ${DEV_BASE_IMAGE}
 
+ARG DEV_UID=1000
+ARG DEV_GID=1000
+RUN test "$DEV_UID" -gt 0 && test "$DEV_GID" -gt 0 \
+    && groupmod -o -g "$DEV_GID" node \
+    && usermod -o -u "$DEV_UID" -g "$DEV_GID" node \
+    && chown -R node:node /home/node
+
 WORKDIR /workspace
 
 RUN apt-get update \
@@ -8,6 +15,7 @@ RUN apt-get update \
         bash \
         ca-certificates \
         git \
+        make \
         libasound2 \
         libatk-bridge2.0-0 \
         libatk1.0-0 \
@@ -32,4 +40,8 @@ ENV PNPM_STORE_DIR=/pnpm-store
 ENV npm_config_store_dir=/pnpm-store
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
-CMD ["bash", "-lc", "pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0 --port 5173"]
+RUN mkdir -p /workspace/node_modules /pnpm-store /ms-playwright \
+    && chown -R node:node /workspace /pnpm-store /ms-playwright
+ENV BIUCING_DEV_CONTAINER=1
+USER node
+CMD ["sleep", "infinity"]

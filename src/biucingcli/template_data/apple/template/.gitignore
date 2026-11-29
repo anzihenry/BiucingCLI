@@ -32,3 +32,5 @@ xcuserdata
 Dependencies/overrides.local.json
 Composition/Generated/
 Components/Sources/HomeFeature/DependencyTree.swift
+
+.bundle/

@@ -166,7 +166,6 @@
   "next_steps": [
     "make bootstrap",
     "make doctor",
-    "make components-bootstrap",
     "make format",
     "make build",
     "make test",
@@ -174,12 +173,17 @@
     "open -a \"Android Studio\" ."
   ],
   "contracts": [
+    "project-tools",
     "native-tools"
   ],
   "required_entries": [
     "gradlew",
     "gradlew.bat",
-    "scripts"
+    "scripts",
+    "scripts/android-env",
+    "gradle/environment.gradle.kts",
+    "Gemfile",
+    "Gemfile.lock"
   ],
   "rule": "android",
   "derived_outputs": [

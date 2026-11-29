@@ -2,7 +2,7 @@
 set -euo pipefail
 
 MODULE_NAME="{{HARMONY_MODULE_NAME}}"
-OUTPUT_ROOT="${MODULE_NAME}/build"
+OUTPUT_ROOT="entry/build/default/outputs/default"
 
 echo "HarmonyOS package artifact check"
 

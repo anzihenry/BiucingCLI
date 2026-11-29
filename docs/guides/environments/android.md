@@ -2,7 +2,7 @@
 title: "Android 团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-28
 ---
 
 <a id="android-team-environment-standard"></a>
@@ -180,7 +180,7 @@ Brewfile 定义工作站工具，.mise.toml 定义运行时，settings.gradle.kt
 <a id="brewfile"></a>
 ### `Brewfile`
 
-包含 mise、android-platform-tools、openjdk@17、fastlane；可选 gh、jq。
+包含 mise、CMake、Python 等工作站工具；Java/Ruby 由 mise 管理，adb 来自选定的 Android SDK，fastlane 使用项目 Gemfile.lock。
 
 <a id="misetoml"></a>
 ### `.mise.toml`
@@ -250,7 +250,7 @@ make release
 <a id="standard-make-targets"></a>
 ## 标准 Make 目标
 
-`make bootstrap` 初始化/修复；doctor 检查 Java、SDK、adb、模拟器和版本；clean 调用 `./gradlew clean`；build 调用 assembleDebug 或团队聚合任务；test 调用 `./gradlew test`；test-ui 调用 connectedDebugAndroidTest；lint 调用 `./gradlew lint`；format 使用 ktlintFormat/spotlessApply 等；install-debug 安装到活动设备；beta/release 调用对应 fastlane lane。
+`make bootstrap` 初始化/修复；doctor 检查 Java、SDK 和项目配置，doctor-device 单独检查运行设备；clean 调用 `./gradlew clean`；build 调用 assembleDebug 或团队聚合任务；test 调用 `./gradlew test`；test-ui 调用 connectedDebugAndroidTest；lint 调用 `./gradlew lint`；format 使用 ktlintFormat/spotlessApply 等；install-debug 安装到活动设备；beta/release 调用对应 fastlane lane。
 
 <a id="android-studio-version-policy"></a>
 ## Android Studio 版本策略
@@ -325,4 +325,14 @@ make release
 <a id="binary-component-architecture-2026-09-23"></a>
 ## 二进制组件架构（2026-09-23）
 
-当前模板将产品 Gradle 构建（app）与 SDK 开发（components，源码为 core/feature）分开，产品消费锁定 Maven AAR。Dagger 2.52 分别生成内部/壳图；共享 C++20 核心经 Kotlin/JNI 使用 NDK 28.2.13676358/CMake 3.22.1。首次产品构建前运行 `make components-bootstrap`。边界、锁定、本地二进制覆盖和验证见 [Android 壳/组件架构](../../engineering/native/android.md)。
+当前模板将产品 Gradle 构建（app）与 SDK 开发（components，源码为 core/feature）分开，产品消费锁定 Maven AAR。Dagger 2.52 分别生成内部/壳图；共享 C++20 核心经 Kotlin/JNI 使用 NDK 28.2.13676358/CMake 3.22.1。`make bootstrap` 包含首次组件初始化；也可显式运行 `make components-bootstrap`。边界、锁定、本地二进制覆盖和验证见 [Android 壳/组件架构](../../engineering/native/android.md)。
+
+## 模板初始化与 IDE 一致性
+
+普通 Make 命令自动进入 mise 环境。`make bootstrap` 检查编译 SDK、Build Tools 34.0.0、NDK 28.2.13676358、CMake 3.22.1，然后生成本机配置、初始化组件并构建 mobile/Wear/TV。缺少 SDK 包时给出安装命令，不自动接受许可。
+
+关闭 Android Studio 后执行 `make ide-setup` 可更新本机配置，保留 local.properties 中的签名等其他键。IDE 的 Gradle JDK 使用 GRADLE_LOCAL_JAVA_HOME，Gradle user home 使用项目内 `.gradle/user-home`。Gradle 在两个构建根中校验实际 JDK、SDK 和缓存路径；调试应用标识由 Gradle 根据实际项目路径生成，IDE/CLI 默认一致。
+
+`make doctor` 不要求模拟器；`make doctor-device PLATFORM=mobile|wear|tv` 校验在线状态、设备类别、API 和 ABI。多个设备时必须指定 ANDROID_SERIAL；install-debug/test-ui 复用同一检查。
+
+清理前关闭 IDE 并结束构建。clean-worktree 校验全部路径、停止本项目 Gradle daemon 后删除缓存，保留 SDK、本机配置和组件产物仓库。发布前运行 release-tools-install，发布命令使用 bundle exec fastlane。

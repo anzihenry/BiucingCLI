@@ -12,13 +12,16 @@ pass() {
   echo "[pass] $1"
 }
 
-if command -v docker >/dev/null 2>&1; then
-  pass "docker is available"
-  if docker compose version >/dev/null 2>&1; then
-    pass "docker compose is available"
-  else
-    fail "docker compose is unavailable"
-  fi
+if [[ "${BIUCING_DEV_CONTAINER:-}" = 1 ]]; then
+  [[ "$(id -u)" != 0 ]] && pass "non-root development user" || fail "development user must not be root"
+  command -v node >/dev/null 2>&1 && pass "node is available" || fail "node is unavailable"
+  command -v pnpm >/dev/null 2>&1 && pass "pnpm is available" || fail "pnpm is unavailable"
+  for directory in /workspace /workspace/node_modules /pnpm-store /ms-playwright; do
+    [[ -w "$directory" ]] && pass "$directory is writable" || fail "$directory is not writable"
+  done
+elif command -v docker >/dev/null 2>&1; then
+  docker info >/dev/null 2>&1 && pass "Docker engine is reachable" || fail "Docker engine is not reachable"
+  docker compose version >/dev/null 2>&1 && pass "Docker Compose is available" || fail "Docker Compose is unavailable"
 else
   fail "docker is unavailable"
 fi

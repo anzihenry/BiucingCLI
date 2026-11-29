@@ -116,7 +116,7 @@ def validate(folder, name, expected=None):
 
 
 def gradle(*args):
-    subprocess.run([str(ROOT / 'gradlew'), '-p', str(ROOT / 'components'), *args], cwd=ROOT, check=True)
+    subprocess.run([str(ROOT / 'scripts/android-env'), 'gradle', '-p', str(ROOT / 'components'), *args], cwd=ROOT, check=True)
 
 
 def build(name, new_version):

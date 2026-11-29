@@ -1,42 +1,56 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Select a compatible simulator deterministically, or honor an explicit destination."""
+import json
+import os
+import re
+import subprocess
+import sys
 
-platform="${1:-ios}"
 
-case "$platform" in
-  ios)
-    runtime_label="iOS"
-    ;;
-  watchos)
-    runtime_label="watchOS"
-    ;;
-  tvos)
-    runtime_label="tvOS"
-    ;;
-  macos)
-    printf '%s\n' "platform=macOS"
-    exit 0
-    ;;
-  *)
-    printf 'Unsupported Apple platform for tests: %s\n' "$platform" >&2
-    exit 1
-    ;;
-esac
+def version(value):
+    return tuple(int(part) for part in (value.split('.') + ['0', '0'])[:3])
 
-device_line="$(
-  xcrun simctl list devices available 2>/dev/null \
-    | awk -v label="$runtime_label" '
-        $0 ~ "^-- " label " " { active = 1; next }
-        $0 ~ "^-- " { active = 0 }
-        active && /^    / { print; exit }
-      '
-)"
 
-udid="$(printf '%s\n' "$device_line" | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')"
+def main():
+    platform = sys.argv[1] if len(sys.argv) > 1 else 'ios'
+    labels = {'ios': 'iOS', 'watchos': 'watchOS', 'tvos': 'tvOS', 'macos': 'macOS'}
+    if platform not in labels:
+        sys.exit('Unsupported Apple platform: ' + platform)
+    explicit = os.environ.get('TEST_DESTINATION', '').strip()
+    if explicit:
+        if '\n' in explicit or '\r' in explicit:
+            sys.exit('TEST_DESTINATION must be a single destination string')
+        print(explicit)
+        return
+    if platform == 'macos':
+        actual = subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip()
+        if version(actual) < version('{{MINIMUM_OS_VERSION}}'):
+            sys.exit('macOS host is below the deployment target {{MINIMUM_OS_VERSION}}')
+        print('platform=macOS')
+        return
+    result = subprocess.run(['xcrun', 'simctl', 'list', '--json'], capture_output=True, text=True)
+    if result.returncode:
+        sys.exit('Cannot query CoreSimulator. Check selected Xcode and simulator services.\n' + result.stderr.strip())
+    data = json.loads(result.stdout)
+    runtimes = {r['identifier']: r for r in data.get('runtimes', [])
+                if r.get('isAvailable', False) and r.get('name', '').startswith(labels[platform] + ' ')
+                and version(r['version']) >= version('{{MINIMUM_OS_VERSION}}')}
+    candidates = []
+    for runtime, devices in data.get('devices', {}).items():
+        if runtime not in runtimes:
+            continue
+        for device in devices:
+            if device.get('isAvailable', False) and re.fullmatch(r'[0-9a-fA-F-]{36}', device.get('udid', '')):
+                candidates.append((version(runtimes[runtime]['version']), device.get('state') == 'Booted', device['udid']))
+    if not candidates:
+        sys.exit(f'No available {labels[platform]} simulator meeting deployment target {{MINIMUM_OS_VERSION}}. Install a compatible runtime and create a device, or set TEST_DESTINATION explicitly.')
+    # Highest compatible runtime, then an already-booted device, then stable UDID.
+    candidates.sort(reverse=True)
+    print('id=' + candidates[0][2])
 
-if [[ -z "$udid" || "$udid" == "$device_line" ]]; then
-  printf 'No available %s simulator was found. Install a runtime and create a simulator, then rerun make test.\n' "$runtime_label" >&2
-  exit 1
-fi
 
-printf 'id=%s\n' "$udid"
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, KeyError, OSError) as error:
+        sys.exit('Cannot select test destination: ' + str(error))

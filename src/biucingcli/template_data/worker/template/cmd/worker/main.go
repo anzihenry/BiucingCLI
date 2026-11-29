@@ -19,6 +19,10 @@ func main() {
 		log.Fatalf("load config: %v", err)
 	}
 
+	if len(os.Args) == 2 && os.Args[1] == "check-config" {
+		return
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

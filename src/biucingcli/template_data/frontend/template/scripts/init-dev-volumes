@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+case "${DEV_UID:-}:${DEV_GID:-}" in *[!0-9:]*|0:*|*:0|:*|*:) echo "Use non-root DEV_UID and DEV_GID" >&2; exit 2;; esac
+for directory in /workspace/node_modules /pnpm-store /ms-playwright; do
+  mkdir -p "$directory"
+  chown -R "$DEV_UID:$DEV_GID" "$directory"
+done

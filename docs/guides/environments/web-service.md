@@ -2,7 +2,7 @@
 title: "Web 服务团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-27
 ---
 
 <a id="web-service-team-environment-standard"></a>
@@ -33,7 +33,7 @@ Go 负责模块/编译/测试/格式；Gin 提供轻量路由中间件；net/htt
 <a id="environment-and-tool-installation"></a>
 ### 环境与工具安装
 
-macOS Homebrew 安装工具；mise 固定/激活 Go 和辅助 CLI。
+宿主机提供 Docker 引擎与 Compose；开发镜像固定 Go 和辅助 CLI。
 
 <a id="dependencies"></a>
 ### 依赖
@@ -48,7 +48,7 @@ YAML 保存入库本地默认值；按需环境变量覆盖部署差异。
 <a id="automation"></a>
 ### 自动化
 
-Makefile 提供开发/CI 稳定入口；Docker 提供可重复打包和部署一致性。可后加 golangci-lint、air/reflex；只有演进 protobuf 时才加入 buf。
+Makefile 提供开发/CI 稳定入口；Docker 提供可重复打包和部署一致性。开发镜像已固定 golangci-lint、Air、gopls 和 Delve；Web API 使用 OpenAPI。
 
 <a id="tool-responsibilities"></a>
 ## 工具职责
@@ -74,9 +74,9 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 从 Brewfile 安装工具，不固定项目运行时。
 
 <a id="mise"></a>
-### mise
+### 本机运行时管理器
 
-固定 go 等项目运行时。
+不属于模板支持的开发路径；项目运行时由开发镜像固定。
 
 <a id="makefile"></a>
 ### Makefile
@@ -86,7 +86,7 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 <a id="docker"></a>
 ### Docker
 
-构建可运行、接近生产的镜像，验证仓库配置启动；不替代日常 go test/go run。
+提供开发与运行镜像；日常测试、构建和运行通过 Make/Compose 在容器内执行。
 
 <a id="standard-repository-layout"></a>
 ## 标准仓库布局
@@ -110,7 +110,6 @@ go.mod 声明依赖，go.sum 跟踪解析校验和；没有并提交 go.sum 的�
 │   ├── bootstrap
 │   ├── doctor
 │   └── ci/
-├── .mise.toml
 ├── Brewfile
 ├── Makefile
 ├── go.mod
@@ -145,12 +144,12 @@ HTTP/集成测试；先用 httptest 快速请求响应，再加重型环境。
 <a id="scripts"></a>
 ### `scripts/`
 
-初始化/环境/CI 包装，可调用 brew、mise、go、docker、make；不重复 Makefile 稳定逻辑。
+初始化/环境/CI 包装，可调用 go、docker、make；不重复 Makefile 稳定逻辑。
 
 <a id="source-of-truth"></a>
 ## 事实来源
 
-Brewfile 工具、.mise.toml 运行时、go.mod 图、go.sum 锁、configs/*.yaml 默认配置、Makefile 命令、Dockerfile 打包。个人 shell、全局 Go、临时脚本不作为来源。
+Brewfile 工具、Dockerfile.dev 运行时、go.mod 图、go.sum 锁、configs/*.yaml 默认配置、Makefile 命令、Dockerfile 打包。个人 shell、全局 Go、临时脚本不作为来源。
 
 <a id="required-root-files"></a>
 ## 必需根文件
@@ -158,12 +157,12 @@ Brewfile 工具、.mise.toml 运行时、go.mod 图、go.sum 锁、configs/*.yam
 <a id="brewfile"></a>
 ### `Brewfile`
 
-mise、go、docker、golangci-lint、jq；可选 air、gh。
+可选的 Docker CLI、gh、jq；Docker 引擎与 Compose 需要另外准备。Go 与开发 CLI 安装在镜像内。
 
 <a id="misetoml"></a>
-### `.mise.toml`
+### `Dockerfile.dev`
 
-至少固定 go，其他仅实际依赖时加入。
+固定开发容器中的 Go 和辅助 CLI 版本，不提供宿主机运行时配置。
 
 <a id="makefile-1"></a>
 ### `Makefile`
@@ -173,7 +172,7 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="scriptsbootstrap"></a>
 ### `scripts/bootstrap`
 
-按需安装 Brew，mise 激活，初次/依赖变更时 go mod tidy。
+构建开发镜像，并在开发容器中初始化依赖和缓存目录。
 
 <a id="scriptsdoctor"></a>
 ### `scripts/doctor`
@@ -186,17 +185,17 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="first-time-onboarding"></a>
 ### 首次入职
 
-安装 Brew 工具，mise 激活，bootstrap、test、run。
+启动 Docker 引擎，确认 Compose 可用，依次执行 bootstrap、test、run。
 
 <a id="daily-development"></a>
 ### 日常开发
 
-明确通过 go get/模块修改更新依赖，go mod tidy 更新 go.sum，test，run 迭代，打包变化时 docker-build。
+在开发容器内明确通过 go get/模块修改更新依赖，go mod tidy 更新 go.sum，test，run 迭代，打包变化时 docker-build。
 
 <a id="current-web-service-template-assessment"></a>
 ## 当前 web-service 模板评估
 
-生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、.mise.toml、bootstrap/doctor、开发/运行镜像、verify。示例用户仓储仍在内存。
+生成工程已含 cmd/server、internal 配置/handler/service/repository/响应模型、YAML、go.sum、Brewfile、bootstrap/doctor、开发/运行镜像、verify。认证会话存入 PostgreSQL，Dex 提供本地 OIDC 登录；不生成业务用户 CRUD。
 
 布局遵循 [Go 服务模块指导](https://go.dev/doc/modules/layout)，cmd 放命令、internal 放实现。context 传到 service/repository，遵循 [Go 取消指导](https://go.dev/doc/database/cancel-operations)，方便未来数据库/远程调用。YAML 为入库本地默认，CONFIG_FILE、SERVICE_NAME、HTTP_PORT 选择/覆盖运行配置，符合[部署环境配置](https://12factor.net/config)。
 
@@ -205,4 +204,27 @@ mise、go、docker、golangci-lint、jq；可选 air、gh。
 <a id="recommendation"></a>
 ## 建议
 
-保持默认 starter 小。下一步可选真实数据库示例，以具体存储实现迁移、事务、readiness；采集/导出路径确定时增加结构化请求日志和 tracing。这些为扩展点，不是生成基础 HTTP 服务的前提。
+保持默认 starter 小。现有 PostgreSQL、独立迁移、readiness 与 OTel 保持各自职责；后续按业务需求扩展仓储。
+
+
+## 编辑器与命令行共用开发容器
+
+宿主机需要 Docker、Compose 2.24.4+、Git、Bash；Make 为可选入口，不需安装 Go 或 mise。
+`make bootstrap` 构建镜像，以 root 初始化专属 home/缓存卷权限，再由具名非 root
+`developer` 用户将依赖下载到已挂载的 Go Modules 缓存。`app-dev` 常驻，
+宿主机 test/build/verify 通过 exec 复用；容器内同名命令直接执行 Go。
+
+VS Code 选择 Reopen in Container；初始化自动生成忽略入库的
+`.devcontainer/compose.local.yaml`，固定与 CLI 相同的项目名、UID/GID 与端口，
+准备 PostgreSQL、独立迁移任务和 Dex，可选 Redis 仍是独立服务。
+Go 扩展使用镜像内固定的 gopls/Delve。编辑器关闭后容器继续运行。
+
+`make dev` 显式启动 Air；`make dev-stop` 停止 Air 和服务进程，`make logs` 查看日志。
+F5 自动先停止 Air，再由 Delve 启动 API；也可 `make debug` 后选择容器内 Attach。
+调试端口仅监听容器 loopback，不映射宿主机；无需给容器开放额外调试权限。
+结束调试后再执行 dev。数据库、迁移、镜像和 Compose 命令在宿主机执行。
+
+项目按生成目录路径隔离。home、模块、构建和 lint 缓存使用具名卷；源代码 bind mount，
+初始化不递归修改源码所有者。使用一致的非零 LOCAL_UID/LOCAL_GID、
+COMPOSE_PROJECT_NAME、HOST_PORT/IDP_PORT 覆盖启动编辑器和 CLI。
+修改 Dockerfile 后重新 bootstrap 并重新连接编辑器；down 保留数据与缓存。

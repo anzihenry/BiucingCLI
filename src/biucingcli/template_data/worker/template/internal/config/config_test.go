@@ -7,6 +7,7 @@ import (
 )
 
 func TestLoadDefaults(t *testing.T) {
+	clearWorkerEnvironment(t)
 	tempDir := t.TempDir()
 	configPath := filepath.Join(tempDir, "config.json")
 	if err := os.WriteFile(configPath, []byte(`{"worker":{"name":"demo-worker","run_mode":"scheduled","tick_interval_seconds":15,"shutdown_timeout_seconds":8}}`), 0o644); err != nil {
@@ -35,6 +36,7 @@ func TestLoadDefaults(t *testing.T) {
 }
 
 func TestLoadUsesEnvironmentOverrides(t *testing.T) {
+	clearWorkerEnvironment(t)
 	tempDir := t.TempDir()
 	configPath := filepath.Join(tempDir, "config.json")
 	if err := os.WriteFile(configPath, []byte(`{"worker":{"name":"demo-worker","run_mode":"scheduled","tick_interval_seconds":15,"shutdown_timeout_seconds":8}}`), 0o644); err != nil {
@@ -73,6 +75,7 @@ func TestLoadUsesEnvironmentOverrides(t *testing.T) {
 }
 
 func TestLoadRejectsRetryBackoffRange(t *testing.T) {
+	clearWorkerEnvironment(t)
 	configPath := filepath.Join(t.TempDir(), "config.json")
 	data := []byte(`{"worker":{"name":"demo-worker","retry_initial_backoff_seconds":10,"retry_max_backoff_seconds":2}}`)
 	if err := os.WriteFile(configPath, data, 0o644); err != nil {
@@ -82,5 +85,13 @@ func TestLoadRejectsRetryBackoffRange(t *testing.T) {
 
 	if _, err := Load(); err == nil {
 		t.Fatal("expected retry backoff range validation to fail")
+	}
+}
+
+// Compose and developer shells may supply defaults; each test owns its overrides.
+func clearWorkerEnvironment(t *testing.T) {
+	t.Helper()
+	for _, key := range []string{"WORKER_NAME", "WORKER_RUN_MODE", "WORKER_TICK_INTERVAL_SECONDS", "WORKER_SHUTDOWN_TIMEOUT_SECONDS", "WORKER_RETRY_MAX_ATTEMPTS", "WORKER_RETRY_INITIAL_BACKOFF_SECONDS", "WORKER_RETRY_MAX_BACKOFF_SECONDS"} {
+		t.Setenv(key, "")
 	}
 }

@@ -2,7 +2,7 @@
 title: "Microservice Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-28
 ---
 
 # Microservice Team Environment Standard
@@ -48,7 +48,7 @@ This standard intentionally starts with a compose-first local workflow instead o
 ### Environment and Tool Installation
 
 - `Homebrew`: workstation tool installation on macOS.
-- `mise`: pin Go, `buf`, and other project CLIs.
+- Docker development images: pin project runtime and CLI versions.
 
 ### Local Orchestration
 
@@ -163,7 +163,6 @@ Use this when one repository owns multiple closely related services.
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 └── README.md
 ```
@@ -190,7 +189,6 @@ Use this when each repository contains one deployable microservice, but every re
 │   ├── bootstrap
 │   └── doctor
 ├── Brewfile
-├── .mise.toml
 ├── Makefile
 ├── go.mod
 ├── go.sum
@@ -234,7 +232,7 @@ Contains bootstrap and health-check flows.
 
 Rule:
 
-- scripts may call `brew`, `mise`, `buf`, `go`, `docker`, and repo `make` targets;
+- scripts may call `buf`, `go`, `docker`, and repo `make` targets;
 - scripts should not become a hidden second build system.
 
 ## Source of Truth
@@ -242,7 +240,7 @@ Rule:
 The team should treat these files as canonical:
 
 - `Brewfile`: workstation tool installation.
-- `.mise.toml`: pinned project runtime and CLI versions.
+- `Dockerfile.dev`: pinned development runtime and CLI versions.
 - `api/proto/*.proto`: contract source.
 - `api/buf.yaml` and `api/buf.gen.yaml`: protobuf lint and generation policy.
 - `go.mod` and `go.sum`: service dependency graph and lock state.
@@ -256,27 +254,11 @@ The team should not treat personal shell aliases, ad hoc local containers, or co
 
 ### `Brewfile`
 
-Should include tools such as:
+Optional host utilities such as the Docker CLI, `gh` and `jq`. A running Docker engine and Compose are required separately. Go and development CLIs are installed in the image.
 
-- `mise`
-- `go`
-- `buf`
-- `docker`
-- `jq`
+### `Dockerfile.dev`
 
-Optional:
-
-- `grpcurl`
-- `gh`
-
-### `.mise.toml`
-
-Should pin versions for at least:
-
-- `go`
-- `buf`
-
-Add other tools only when the repo truly depends on them.
+Pins Go and development CLIs in the development image. No host runtime configuration is shipped.
 
 ### `Makefile`
 
@@ -311,7 +293,7 @@ The first version should optimize for clarity over completeness.
 Expected flow:
 
 1. Install workstation tools from `Brewfile`.
-2. Activate pinned runtimes with `mise`.
+2. Start the Docker engine and check Docker Compose availability.
 3. Run `make bootstrap`.
 4. Run `make doctor`.
 5. Run `make proto`.
@@ -361,7 +343,7 @@ For BiucingCLI, the default microservice environment standard should be:
 - `Go + Protobuf + Buf` for service and contract development;
 - `Docker Compose` for local orchestration;
 - `OpenTelemetry` for local observability;
-- `Homebrew + mise + Makefile` for repeatable local setup.
+- `Docker + Compose + Makefile` for repeatable development environments.
 
 Not recommended for version one:
 
@@ -375,3 +357,30 @@ Recommended rollout:
 2. Add a matching `micro-service` template design doc.
 3. Implement a single-service microservice starter with protobuf, buf, compose, and telemetry scaffolding.
 4. Validate that generated output supports both `make run` and `make up`.
+
+
+## Shared editor and CLI environment
+
+Generated projects include a Dev Container. Hosts need Docker, Compose 2.24.4+, Git and Bash;
+Make is optional. Persistent app-dev runs as named non-root developer with matching host UID/GID.
+Editor and CLI share home and Go/Buf caches; dependencies are downloaded after volumes mount.
+Host commands exec into the container; in-container commands invoke tools directly.
+
+Air generates protocols before compiling through the shared check script. Pinned Go/gRPC
+plugins are installed in the image; generation does not call remote Buf plugins. Temporary
+output preserves existing files on generation failure; successful output is synced by content.
+Generation and compilation/tests share a lock, and generated files do not trigger Air loops.
+
+Container OpenSSL manages local CA/leaves, checking keys, chains, identities and expiration.
+Healthy leaves are reused; incomplete or expiring leaves are renewed. Invalid CA state fails
+without silently replacing trust. Renewal stops Air; restart active debugging afterward.
+Production PKI remains platform-owned.
+
+Reopen in Container initializes dependencies, certificates, protocol code and supporting services.
+Run make dev to start Air. F5 stops Air and builds a debug binary after generation; HTTP/gRPC
+share Delve and retain mTLS. make debug supports container-only Attach; no debug port is published.
+
+PostgreSQL/Redis are optional and OTel Collector stays separate. With PostgreSQL, dev waits for
+readiness and runs a separate migration job first; database=none skips both. Run migration,
+integration, image and Compose tasks on the host. HTTP/gRPC default to random loopback ports;
+use consistent HOST_HTTP_PORT/HOST_GRPC_PORT and project/user overrides for editor and CLI.

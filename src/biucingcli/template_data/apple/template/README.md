@@ -118,3 +118,37 @@ Android/JNI、HarmonyOS/Node-API、Windows/Linux 适配器尚未生成；它们�
 缓存、DerivedData 与 debug bundle identifier 按工作树隔离。
 `make worktree-info` 查看，`make worktree-doctor` 校验，`make clean-worktree` 清理构建缓存。
 本地组件覆盖与 `.artifacts/` 也在当前工作树内；删除缓存不会删除正式依赖锁。
+
+## 工具环境与前置检查
+
+`.mise.toml` 固定 Ruby、Node 和 Tuist；Homebrew 安装 CMake、Python、格式化等工作站工具，
+Xcode 提供 Swift 和 SDK。普通 `make` 开发命令自动进入项目 mise 环境，无需激活 shell；
+缺工具时立即提示 `make tools-install`，不会回退到全局版本。首次安装前应审核 mise 配置。
+
+```sh
+make tools-install
+make tools-doctor
+make doctor PLATFORM=macos       # 当前平台工具、SDK 和运行目标
+make doctor-sdk-all              # 四平台 SDK，不要求模拟器设备
+make doctor-all                  # 四平台 SDK 和可用运行目标
+make test PLATFORM=ios TEST_DESTINATION='id=<simulator-uuid>'
+```
+
+`bootstrap` 在安装工具后先检查四平台 SDK，再构建初始组件并生成工程；`generate` 同样检查全部 SDK。
+`build/test` 只检查所选平台。模拟器自动选择符合最低系统版本的可用 runtime 和设备，优先最新 runtime，
+同版本优先已启动设备；缺失时请在 Xcode 安装 runtime 并创建设备。显式 destination 由 xcodebuild 校验。
+`DEVELOPER_DIR` 可指定 Xcode；脚本不修改全局 Xcode 选择或自动接受许可。
+
+工程生成与组件写操作通过项目锁串行执行。缓存按实际项目目录隔离，即使多个项目位于同一 Git 仓库中也不共用。
+`clean-worktree` 只删除项目内允许的缓存子目录，拒绝越界路径和指向外部的符号链接。
+CLI 与 Xcode 使用同一个生成的 workspace；修改工程输入后先 `make generate` 再在 Xcode 打开。
+
+发布工具单独安装，普通开发不需要 fastlane：
+
+```sh
+make release-tools-install       # 按 Gemfile.lock 安装到项目 .bundle/gems
+make release-doctor
+```
+
+发布入口使用固定 Ruby 和 `bundle exec fastlane`，不依赖 Homebrew fastlane。
+不要提交凭据或个人 SDK 路径到 `.mise.toml`。

@@ -1,7 +1,5 @@
 brew "mise"
-cask "android-platform-tools"
-brew "openjdk@{{JAVA_VERSION}}"
-brew "fastlane"
 brew "gh"
 brew "jq"
 brew "cmake"
+brew "python@3.12"

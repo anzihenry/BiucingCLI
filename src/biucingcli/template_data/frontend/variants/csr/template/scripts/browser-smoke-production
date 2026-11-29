@@ -49,7 +49,7 @@ fi
 PLAYWRIGHT_BASE_URL="http://host.docker.internal:${HOST_PORT}" \
 DEV_DOCKERFILE="$DEV_DOCKERFILE" \
 COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
-  "$DOCKER_BIN" compose -f "$DEV_COMPOSE_FILE" run --rm \
+  "$DOCKER_BIN" compose -f "$DEV_COMPOSE_FILE" exec -T \
     --env PLAYWRIGHT_BASE_URL \
     "$DEV_SERVICE" \
     pnpm browser:smoke:production

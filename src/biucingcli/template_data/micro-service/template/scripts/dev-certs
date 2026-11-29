@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .cache .secrets
+exec 7>.cache/certs.lock
+flock 7
+pair_matches() {
+  [[ -s "$1.crt" && -s "$1.key" ]] || return 1
+  local cert key
+  cert="$(openssl x509 -in "$1.crt" -pubkey -noout 2>/dev/null)" || return 1
+  key="$(openssl pkey -in "$1.key" -pubout 2>/dev/null)" || return 1
+  [[ "$cert" = "$key" ]]
+}
+leaf_valid() {
+  local identity
+  pair_matches ".secrets/$1" &&
+    openssl x509 -in ".secrets/$1.crt" -checkend 3600 -noout >/dev/null 2>&1 &&
+    openssl verify -CAfile .secrets/ca.crt -purpose "$2" ".secrets/$1.crt" >/dev/null 2>&1 &&
+    identity="$(openssl x509 -in ".secrets/$1.crt" -noout -ext subjectAltName | tr ',' '\n' | sed -n 's/^[[:space:]]*URI://p')" &&
+    [[ "$identity" = "spiffe://local/$1" ]]
+}
+stage="$(mktemp -d "$PWD/.secrets/.certs.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+if [[ -e .secrets/ca.crt || -e .secrets/ca.key ]]; then
+  if ! pair_matches .secrets/ca || ! openssl verify -CAfile .secrets/ca.crt .secrets/ca.crt >/dev/null 2>&1 ||
+      ! openssl x509 -in .secrets/ca.crt -checkend 86400 -noout >/dev/null 2>&1; then
+    echo 'Local CA is incomplete, mismatched or expiring. Restore the CA pair, or explicitly remove disposable .secrets certificates and run make certs to create a new local trust root.' >&2
+    exit 1
+  fi
+else
+  if [[ -e .secrets/server.crt || -e .secrets/server.key || -e .secrets/client.crt || -e .secrets/client.key ]]; then
+    echo 'Local leaves exist without their CA. Restore the CA or explicitly remove disposable certificates before make certs.' >&2
+    exit 1
+  fi
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 \
+    -subj '/CN=local test CA' -addext 'basicConstraints=critical,CA:TRUE' \
+    -addext 'keyUsage=critical,keyCertSign,cRLSign' -keyout "$stage/ca.key" -out "$stage/ca.crt" 2>/dev/null
+  mv "$stage/ca.key" "$stage/ca.crt" .secrets/
+fi
+if [[ "${ROTATE_LOCAL_CERTS:-no}" != yes ]] && leaf_valid server sslserver && leaf_valid client sslclient &&
+    openssl verify -CAfile .secrets/ca.crt -verify_hostname localhost .secrets/server.crt >/dev/null 2>&1; then
+  echo 'Valid local certificates preserved (at least one hour remaining).'
+  exit 0
+fi
+for name in server client; do
+  if [[ "$name" = server ]]; then
+    san='DNS:localhost,DNS:{{SERVICE_NAME}},URI:spiffe://local/server'
+    usage=serverAuth
+  else
+    san='URI:spiffe://local/client'
+    usage=clientAuth
+  fi
+  openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+    -subj "/CN=$name" -keyout "$stage/$name.key" -out "$stage/$name.csr" 2>/dev/null
+  printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=%s\nsubjectAltName=%s\n' "$usage" "$san" > "$stage/$name.ext"
+  openssl x509 -req -in "$stage/$name.csr" -CA .secrets/ca.crt -CAkey .secrets/ca.key \
+    -set_serial "0x$(openssl rand -hex 16)" -days 1 -extfile "$stage/$name.ext" \
+    -out "$stage/$name.crt" 2>/dev/null
+  openssl verify -CAfile .secrets/ca.crt "$stage/$name.crt" >/dev/null
+ done
+# Prepare both leaves before replacing any live files; preserve the local CA.
+# Stop Air before swapping the key/certificate pair. A running debugger must be restarted.
+./scripts/dev-process stop
+for name in server client; do
+  mv "$stage/$name.key" "$stage/$name.crt" .secrets/
+done
+chmod 600 .secrets/*.key
+echo 'Local development certificates issued for 24 hours; restart Air/debug after renewal.'

@@ -1,4 +1,5 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+apply(from = "gradle/environment.gradle.kts")
 
 // Every Gradle invocation (including Android Studio) verifies the resolved binary closure.
 val verifyArgs = mutableListOf("python3", "scripts/components", "verify")

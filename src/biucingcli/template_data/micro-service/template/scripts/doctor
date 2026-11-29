@@ -106,10 +106,12 @@ else
   echo "golangci-lint: not installed; make lint and make verify will be unavailable."
 fi
 
-if command -v docker >/dev/null 2>&1; then
-  echo "Docker: available"
-else
-  echo "Docker: not installed; compose workflows will be unavailable."
+if [[ "${BIUCING_DEV_CONTAINER:-}" = 1 ]]; then
+  [[ "$(id -u)" != 0 ]] || { echo 'Development commands must run as developer, not root.'; exit 1; }
+  for tool in gopls dlv; do command -v "$tool" >/dev/null || { echo "$tool is missing"; exit 1; }; done
+  for directory in "$HOME" "$GOMODCACHE" "$GOCACHE" "$GOLANGCI_LINT_CACHE"; do
+    [[ -w "$directory" ]] || { echo "$directory is not writable"; exit 1; }
+  done
 fi
 
 echo "Environment looks ready."

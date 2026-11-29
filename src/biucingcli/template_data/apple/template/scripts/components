@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Explicit static SDK publication, exact locking, resolution and local overrides."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -458,6 +459,13 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        if len(sys.argv) > 1 and sys.argv[1] != 'verify-resolved' and os.environ.get('APPLE_PROJECT_LOCK') != str(ROOT):
+            (ROOT / '.cache').mkdir(exist_ok=True)
+            with (ROOT / '.cache/project.lock').open('a') as project_lock:
+                fcntl.flock(project_lock, fcntl.LOCK_EX)
+                os.environ['APPLE_PROJECT_LOCK'] = str(ROOT)
+                main()
+        else:
+            main()
     except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(f'Component operation failed: {error}')

@@ -7,6 +7,7 @@ CONTRACTS = MappingProxyType({
     "base": frozenset({"README.md", "Makefile", ".gitignore", "scripts/doctor"}),
     "docker-compose": frozenset({".dockerignore", "compose.dev.yaml"}),
     "go-backend": frozenset({"go.mod", "go.sum", "cmd", "internal", "configs", "scripts"}),
+    "project-tools": frozenset({".mise.toml", "scripts/tools"}),
     "native-tools": frozenset({".mise.toml", "scripts"}),
 })
 # Release policy: removing a built-in's declaration must not disable its gate.
@@ -15,9 +16,9 @@ BUILTIN_CONTRACTS = MappingProxyType({
     "web-service": frozenset({"docker-compose", "go-backend"}),
     "worker": frozenset({"docker-compose", "go-backend"}),
     "micro-service": frozenset({"docker-compose", "go-backend"}),
-    "apple": frozenset({"native-tools"}),
-    "android": frozenset({"native-tools"}),
-    "harmonyos": frozenset({"native-tools"}),
+    "apple": frozenset({"project-tools", "native-tools"}),
+    "android": frozenset({"project-tools", "native-tools"}),
+    "harmonyos": frozenset({"project-tools", "native-tools"}),
 })
 
 

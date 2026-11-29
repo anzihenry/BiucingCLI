@@ -2,7 +2,7 @@
 title: "HarmonyOS Team Environment Standard"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-29
 ---
 
 # HarmonyOS Team Environment Standard
@@ -53,7 +53,7 @@ This standard intentionally centers on the HarmonyOS-native toolchain and uses `
 
 ### Environment and Tool Installation
 
-- `zsh` startup environment: exports the DevEco tools and SDK paths for local CLI builds.
+- Make resolves DevEco tool and SDK paths automatically; environment variables provide explicit overrides.
 - `mise`: pins Node.js for command-line build consistency.
 - `Makefile`: exposes the small supported command surface.
 
@@ -198,13 +198,13 @@ DevEco Studio remains the primary full ArkTS lint surface until a stable command
 
 ## Testing Policy
 
-Expose `make test` for generated projects and run ArkTS/Hypium tests through `hvigorw test --mode module -p module=entry`.
+`make test` runs host C++, Node-API/ArkTS-wrapper and DI tests. `make build-device-tests` only builds the Hypium test HAP; `HDC_TARGET=... make test-device` runs installed, signed device tests and validates the report.
 
 Generated projects must include:
 
 - `@ohos/hypium` in `oh-package.json5` dev dependencies;
 - `entry/src/test/List.test.ets` with at least one starter smoke test;
-- a test script that fails clearly when `make bootstrap` has not installed Hypium.
+- device-test packaging that fails clearly when Hypium has not been installed.
 
 The current release bar is:
 
@@ -229,3 +229,9 @@ Local signing setup may use:
 - CI-specific secret injection.
 
 `make release` reads local-only signing keys from `local.properties`, checks that certificate, profile, and store files exist, temporarily injects a `HarmonyOS` release signing config into `build-profile.json5`, runs hvigor with `buildMode=release`, and restores the original build profile afterward.
+
+## Unified Project Environment
+
+Make automatically activates mise and resolves DevEco tool paths. Bootstrap checks exact versions before dependency installation, initializes components only for a new lock, and restores existing locks without republishing. `make ide-setup` writes ignored local environment/cache settings. Close DevEco before `make open` so the IDE inherits the same Node/SDK/cache environment. The project Hvigor entrypoint checks the actual Node/plugin versions and restores configured child-tool paths.
+
+Hvigor uses HVIGOR_USER_HOME; OHPM uses an explicit absolute cache path and local .ohpmrc. Cleanup validates all paths before deletion and preserves local credentials, signing recovery data, locks and the immutable registry. After cleanup, Make builds restore dependencies; run components-restore before IDE sync. Worktrees share the original bundle name and cannot be installed side by side automatically.

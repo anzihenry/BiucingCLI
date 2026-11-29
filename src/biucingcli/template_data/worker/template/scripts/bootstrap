@@ -1,6 +1,4 @@
-#!/usr/bin/env sh
-set -eu
-
-mkdir -p .cache/go-build bin
-go mod tidy
-go test ./...
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec ./scripts/task bootstrap

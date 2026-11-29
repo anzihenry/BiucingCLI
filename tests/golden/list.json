@@ -216,7 +216,6 @@
       "next_steps": [
         "make bootstrap",
         "make doctor",
-        "make components-bootstrap",
         "make format",
         "make build",
         "make test",
@@ -732,7 +731,6 @@
         }
       ],
       "next_steps": [
-        "make components-bootstrap",
         "make bootstrap",
         "make doctor",
         "make lint",
@@ -741,7 +739,7 @@
         "make artifact-info",
         "make verify",
         "make release-preflight",
-        "open -a \"DevEco Studio\" ."
+        "make open"
       ]
     },
     {

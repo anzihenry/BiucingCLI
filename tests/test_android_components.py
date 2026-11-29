@@ -159,10 +159,10 @@ class AndroidComponentsTests(CLIHelpers, unittest.TestCase):
         self.assertEqual(self.api.DEPS['home'], ['homestate', 'designsystem'])
         self.assertIn('armeabi-v7a', self.api.ABIS)
         for platform, module in [('mobile', 'app'), ('wear', 'wear'), ('tv', 'tv')]:
-            result = subprocess.run(['make', '-n', 'build', f'PLATFORM={platform}'], cwd=self.root, capture_output=True, text=True)
+            result = subprocess.run(['make', '-n', 'ANDROID_TOOLS_READY=1', 'build', f'PLATFORM={platform}'], cwd=self.root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn(f':{module}:assembleDebug', result.stdout)
-        result = subprocess.run(['make', '-n', 'build', 'PLATFORM=invalid'], cwd=self.root, capture_output=True)
+        result = subprocess.run(['make', '-n', 'ANDROID_TOOLS_READY=1', 'build', 'PLATFORM=invalid'], cwd=self.root, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         for script in ['artifact-info', 'verify-release-artifact']:
             result = subprocess.run(['bash', f'scripts/{script}'], cwd=self.root, env={**os.environ, 'PLATFORM': 'invalid'}, capture_output=True, text=True)

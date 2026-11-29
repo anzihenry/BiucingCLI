@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-proto() { (cd api && buf generate); }
+mkdir -p .cache
+# Serialize regeneration AND consumers, so clean output cannot race a Go build.
+exec 8>.cache/proto.lock
+flock 8
+proto() (
+  stage="$(mktemp -d "$PWD/.cache/proto.XXXXXX")"
+  trap 'rm -rf "$stage"' EXIT
+  (cd api && buf generate --output "$stage")
+  mkdir -p api/gen/go
+  rsync -rc --delete "$stage/gen/go/" api/gen/go/
+)
 case "${1:-verify}" in
  proto) proto ;;
- tidy) go mod tidy ;;
+ doctor) proto; ./scripts/doctor ;;
+ air-build) proto; go build -o tmp/server ./cmd/server ;;
+ debug-prepare) ./scripts/dev-process stop; ./scripts/dev-certs; proto; go build -gcflags="all=-N -l" -o bin/debug-server ./cmd/server ;;
+ debug-build) proto; go build -gcflags="all=-N -l" -o bin/debug-server ./cmd/server ;;
+ tidy) proto; go mod tidy ;;
  build) proto; go build -o bin/{{SERVICE_NAME}} ./cmd/server ;;
  test) proto; go test -race ./... ;;
  lint) proto; (cd api && buf lint && buf breaking --against baseline); golangci-lint run --default=none --enable=errcheck --enable=govet --enable=ineffassign --enable=staticcheck --enable=unused ./... ;;

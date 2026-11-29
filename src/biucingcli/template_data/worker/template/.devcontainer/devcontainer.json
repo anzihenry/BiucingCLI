@@ -1,0 +1,37 @@
+{
+  "name": "{{PROJECT_NAME}} Go development",
+  "dockerComposeFile": [
+    "../compose.dev.yaml",
+    "compose.local.yaml"
+  ],
+  "service": "app-dev",
+  "runServices": [
+    "app-dev"
+  ],
+  "workspaceFolder": "/workspace",
+  "initializeCommand": [
+    "./scripts/task",
+    "editor-bootstrap"
+  ],
+  "remoteUser": "developer",
+  "updateRemoteUserUID": false,
+  "overrideCommand": false,
+  "shutdownAction": "none",
+  "postCreateCommand": "./scripts/task bootstrap",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go"
+      ],
+      "settings": {
+        "go.useLanguageServer": true,
+        "go.toolsManagement.autoUpdate": false,
+        "go.alternateTools": {
+          "gopls": "/usr/local/bin/gopls",
+          "dlv": "/usr/local/bin/dlv"
+        }
+      }
+    }
+  }
+}

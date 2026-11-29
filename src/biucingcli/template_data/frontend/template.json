@@ -91,6 +91,10 @@
   ],
   "contracts": ["docker-compose"],
   "required_entries": [
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/compose.local.yaml",
+    "scripts/devcontainer-init",
+    "scripts/init-dev-volumes",
     "pnpm-lock.yaml",
     "playwright.production.config.ts",
     "scripts/browser-smoke-production",

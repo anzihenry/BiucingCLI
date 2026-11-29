@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")/.."
 failures=0
 warnings=0
-platform="{{APPLE_PLATFORM}}"
-platform_name="{{APPLE_PLATFORM_NAME}}"
+platform="${PLATFORM:-{{APPLE_PLATFORM}}}"
+platform_name="$platform"
+case "$platform" in ios|macos|watchos|tvos) ;; *) echo 'Unsupported PLATFORM' >&2; exit 2;; esac
+scope=selected
+check_destinations=1
+for option in "$@"; do
+  case "$option" in --all) scope=all;; --sdk-only) check_destinations=0;; *) echo 'Usage: scripts/doctor [--all] [--sdk-only]' >&2; exit 2;; esac
+done
+platforms="$platform"
+[[ "$scope" != all ]] || platforms='ios macos watchos tvos'
 repo_root="$(pwd)"
 worktree_id="${WORKTREE_ID:-$(printf '%s' "$repo_root" | shasum | cut -c1-8)}"
 tuist_home="${TUIST_HOME:-${repo_root}/.cache/tuist/${worktree_id}/home}"
@@ -30,7 +39,7 @@ fail() {
 echo "Apple environment doctor"
 echo "platform: ${platform_name}"
 
-if command -v cmake >/dev/null 2>&1 && cmake --version >/dev/null 2>&1; then
+if command -v cmake >/dev/null 2>&1 && python3 -c 'import re,subprocess,sys; v=re.search(r"(\d+)\.(\d+)",subprocess.check_output(["cmake","--version"],text=True)); sys.exit(not v or tuple(map(int,v.groups())) < (3,20))'; then
   pass "cmake is available for shared C++ core tests (requires 3.20 or newer)"
 else
   fail "cmake is not available. Run 'brew bundle' before using make core-test."
@@ -43,8 +52,8 @@ else
 fi
 
 developer_dir=""
-if developer_dir="$(xcode-select -p 2>/dev/null)"; then
-  pass "xcode-select points to ${developer_dir}"
+if developer_dir="${DEVELOPER_DIR:-$(xcode-select -p 2>/dev/null)}" && [[ -d "$developer_dir" ]]; then
+  pass "Effective developer directory: ${developer_dir}"
 else
   fail "xcode-select is not configured. Open Xcode once or run 'sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer'."
 fi
@@ -78,11 +87,11 @@ if command -v tuist >/dev/null 2>&1; then
     fail "tuist is installed but not usable. Output: ${tuist_version_output}"
   fi
 else
-  fail "tuist is not available. Run 'brew bundle' or install Tuist before generating the workspace."
+  fail "tuist is not available. Run 'make tools-install' to install pinned Tuist before generating the workspace."
 fi
 
 if command -v swift >/dev/null 2>&1; then
-  swift_version_output="$(swift --version 2>&1 || true)"
+  swift_version_output="$(xcrun swift --version 2>&1 || true)"
   if [[ "$swift_version_output" =~ Swift\ version\ ([0-9]+)\.([0-9]+) ]]; then
     swift_major="${BASH_REMATCH[1]}"
     swift_minor="${BASH_REMATCH[2]}"
@@ -123,59 +132,26 @@ else
   fail "swiftformat is not available. Run 'brew bundle' before using make format."
 fi
 
-if command -v fastlane >/dev/null 2>&1; then
-  fastlane_version_output="$(fastlane --version 2>&1 || true)"
-  if [[ -n "$fastlane_version_output" ]]; then
-    pass "fastlane is available"
-    echo "$fastlane_version_output" | sed -n '1p'
-  else
-    warn "fastlane is installed but did not return version information. Beta and release automation may fail."
-  fi
-else
-  warn "fastlane is not available. Run 'brew bundle' before using make beta or make release."
-fi
-
-if command -v xcrun >/dev/null 2>&1; then
-  simctl_output="$(xcrun simctl list devices available 2>&1 || true)"
-  if [[ "$simctl_output" == *"Unable to locate device set"* || "$simctl_output" == *"CoreSimulatorService connection became invalid"* || "$simctl_output" == *"Failed to initialize simulator device set"* ]]; then
-    if [[ "$platform" == "macos" ]]; then
-      warn "xcrun simctl is installed but simulator services are not ready. macOS builds can still proceed, but iOS-family simulator workflows may fail. Output: ${simctl_output}"
+for selected in $platforms; do
+  case "$selected" in
+    macos) sdks='macosx' ;;
+    ios) sdks='iphoneos iphonesimulator' ;;
+    watchos) sdks='watchos watchsimulator' ;;
+    tvos) sdks='appletvos appletvsimulator' ;;
+  esac
+  for sdk in $sdks; do
+    if xcrun --sdk "$sdk" --show-sdk-path >/dev/null 2>&1; then
+      pass "SDK available: $sdk"
     else
-      fail "xcrun simctl could not inspect available simulators. Resolve CoreSimulator service issues before running ${platform_name} tests. Output: ${simctl_output}"
+      fail "Missing SDK: $sdk. Install platform support in the selected Xcode."
     fi
-  elif [[ "$simctl_output" == *"=="* || -n "$(printf '%s' "$simctl_output" | sed '/^$/d')" ]]; then
-    available_devices="$(printf '%s\n' "$simctl_output" | rg -c '^    ' || true)"
-    if [[ "${available_devices:-0}" -gt 0 ]]; then
-      pass "xcrun simctl can see ${available_devices} available simulator device(s)"
-    else
-      if [[ "$platform" == "macos" ]]; then
-        warn "xcrun simctl is available, but no simulator devices were listed. macOS builds can still proceed."
-      else
-        fail "xcrun simctl is available, but no simulator devices were listed. Install a ${platform_name} runtime and create a simulator before running tests."
-      fi
-    fi
+  done
+  [[ "$check_destinations" = 1 ]] || continue
+  if [[ "$scope" = all ]]; then destination_override=''; else destination_override="${TEST_DESTINATION:-}"; fi
+  if destination="$(TEST_DESTINATION="$destination_override" ./scripts/test-destination "$selected")"; then
+    pass "$selected test destination: $destination"
   else
-    if [[ "$platform" == "macos" ]]; then
-      warn "xcrun simctl returned an unexpected result. macOS builds can still proceed, but simulator inspection is unreliable. Output: ${simctl_output}"
-    else
-      fail "xcrun simctl returned an unexpected result while checking simulators. Output: ${simctl_output}"
-    fi
-  fi
-else
-  if [[ "$platform" == "macos" ]]; then
-    warn "xcrun is not available, so simulator readiness could not be checked."
-  else
-    fail "xcrun is not available, so simulator readiness could not be checked for ${platform_name}."
-  fi
-fi
-
-# Publishing the default SDK set needs all four platforms, regardless of the
-# default run platform selected by --platform.
-for sdk in macosx iphoneos iphonesimulator watchos watchsimulator appletvos appletvsimulator; do
-  if xcrun --sdk "$sdk" --show-sdk-path >/dev/null 2>&1; then
-    pass "SDK available: $sdk"
-  else
-    fail "Missing SDK: $sdk. Install the corresponding Xcode platform support."
+    fail "No compatible test destination for $selected"
   fi
 done
 

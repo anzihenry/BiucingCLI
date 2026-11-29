@@ -6,14 +6,13 @@ and checked-in shadcn/ui Base UI/nova Button and Dialog.
 ## Package Manager
 
 Use Node 24.19.x and pnpm 11.21.0 with the committed `pnpm-lock.yaml`.
-No registry access is performed by the generator. Install dependencies afterwards:
+No registry access is performed by the generator. Initialize the container and dependencies afterwards:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev
-pnpm verify
-pnpm build
-pnpm preview --host 127.0.0.1
+make bootstrap
+make dev
+# In another terminal:
+make verify
 ```
 
 `typecheck` runs React Router type generation and the TS 7.0.2 compiler explicitly.
@@ -82,7 +81,7 @@ the worktree. Override `DEV_HOST_PORT` and `HOST_PORT` when running worktrees to
 `make worktree-info` explains names/paths; `make worktree-doctor` checks ports and
 prints suggested overrides; `make worktree-compose-config` renders Compose config.
 `make clean-worktree` removes only the current Compose project's volumes and smoke
-container. Source files are not removed. Local pnpm commands use `.pnpm-store/`.
+container. Source files are not removed. The container uses `/pnpm-store`; no host pnpm installation is required.
 
 ## Runtime Configuration
 
@@ -97,3 +96,58 @@ Changing the rendering architecture requires a deliberate migration, not an env 
 `Dockerfile.dev` / `Dockerfile.dev.full` provide Node tooling.
 `compose.dev.yaml` owns worktree-scoped mounts and ports.
 `nginx.conf` supplies SPA fallback and non-fallback asset 404s.
+
+## Development environment and editor
+
+The host needs Docker with a running engine, Docker Compose 2.24.4 or newer,
+Make, Bash, Git and `shasum` (macOS/Linux, or a WSL workspace). No host Node.js
+or pnpm is required. Run:
+
+```sh
+make bootstrap
+make dev
+```
+
+Bootstrap builds the image, initializes dependency/cache volumes, starts the
+persistent `frontend-dev` container, and installs frozen dependencies. Open
+`http://localhost:5173`. Stop the foreground dev server with Ctrl-C; the container
+stays available for the editor. `make dev-shell` enters that same container.
+Host `make test`, `make build` and other checks use `docker compose exec`.
+Inside the container, the same Make commands execute pnpm directly; Docker and
+the host Docker socket are not needed there. `make verify` works after bootstrap.
+Image builds and production smoke tests remain host commands.
+
+With VS Code's Dev Containers extension, open the generated project and select
+**Dev Containers: Reopen in Container**. The initialization command generates an
+ignored `.devcontainer/compose.local.yaml` with the same project identity,
+UID/GID and ports as Make. `postCreateCommand` installs dependencies before the
+editor is ready. ESLint and Prettier run inside the container alongside the
+language service and can see the same `node_modules` volume. In its terminal,
+run `make dev` and `make verify`. Closing the editor leaves the container running;
+`make clean` stops it without deleting dependency caches.
+
+Development runs as the non-root `node` user, built with the host UID/GID.
+A short-lived root initializer owns only the dedicated `node_modules`, pnpm and
+Playwright volumes; it never recursively changes source ownership. Use non-root
+host identities. After changing UID/GID or image configuration, rebuild the
+container. For old root-owned cache volumes, `make bootstrap` repairs volume
+ownership; existing root-owned source/build files need a deliberate local repair.
+
+For another worktree or a custom port, use the same overrides in both entrypoints:
+
+```sh
+DEV_HOST_PORT=5174 make bootstrap
+DEV_HOST_PORT=5174 code .
+```
+
+VS Code must inherit those variables (fully exit an existing VS Code process if
+needed). `make devcontainer-config` regenerates the local configuration. Each
+project directory has a distinct hashed Compose identity, even inside a parent
+Git repository. Do not change project/port overrides while its container is active.
+Use Dev Containers: Rebuild Container for editor image changes; an explicit host
+bootstrap may recreate the container and disconnect the editor.
+
+`make bootstrap-full` preloads Chromium; use `DEV_DOCKERFILE=Dockerfile.dev.full`
+consistently for subsequent host and editor launches. `make browser-install`
+installs browsers into the shared cache. `make clean-worktree` deletes that
+project's dependency/cache volumes; run bootstrap again afterwards.

@@ -1,50 +1,54 @@
 FROM golang:1.26.8-bookworm
 
+ARG LOCAL_UID=1000
+ARG LOCAL_GID=1000
+RUN test "$LOCAL_UID" -gt 0 && test "$LOCAL_GID" -gt 0 \
+    && groupadd -o -g "$LOCAL_GID" developer \
+    && useradd -o -m -u "$LOCAL_UID" -g developer -s /bin/bash developer
+
 WORKDIR /workspace
 
-ARG AIR_VERSION=1.65.3
 ARG BUF_VERSION=1.70.0
+ARG AIR_VERSION=1.65.3
 ARG GOLANGCI_LINT_VERSION=2.12.2
 ARG GOPROXY=https://proxy.golang.org,direct
 ARG GOSUMDB=sum.golang.org
 ARG TARGETARCH
+ARG GOPLS_VERSION=0.23.0
+ARG DELVE_VERSION=1.27.1
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash ca-certificates curl git make tar unzip \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends bash ca-certificates curl git make tar procps util-linux openssl rsync \
     && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
     case "${TARGETARCH}" in \
-      arm64) air_arch="arm64"; buf_arch="aarch64"; golangci_arch="arm64" ;; \
-      amd64) air_arch="amd64"; buf_arch="x86_64"; golangci_arch="amd64" ;; \
+      arm64) air_arch="arm64"; golangci_arch="arm64" ;; \
+      amd64) air_arch="amd64"; golangci_arch="amd64" ;; \
       *) echo "Unsupported TARGETARCH: ${TARGETARCH}"; exit 1 ;; \
     esac; \
     curl -fsSL "https://github.com/air-verse/air/releases/download/v${AIR_VERSION}/air_${AIR_VERSION}_linux_${air_arch}.tar.gz" \
       | tar -xz -C /usr/local/bin air; \
-    curl -fsSL "https://github.com/bufbuild/buf/releases/download/v${BUF_VERSION}/buf-Linux-${buf_arch}.tar.gz" \
-      | tar -xz -C /tmp; \
-    mv /tmp/buf/bin/buf /usr/local/bin/buf; \
-    rm -rf /tmp/buf; \
     curl -fsSL "https://github.com/golangci/golangci-lint/releases/download/v${GOLANGCI_LINT_VERSION}/golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${golangci_arch}.tar.gz" \
       | tar -xz -C /tmp; \
     mv "/tmp/golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${golangci_arch}/golangci-lint" /usr/local/bin/golangci-lint; \
     rm -rf /tmp/golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${golangci_arch}
 
-COPY go.mod go.sum ./
 ENV GOPROXY=${GOPROXY}
 ENV GOSUMDB=${GOSUMDB}
-RUN set -eux; \
-    attempt=1; \
-    until go mod download; do \
-      if [ "$attempt" -ge 3 ]; then \
-        exit 1; \
-      fi; \
-      attempt=$((attempt + 1)); \
-      sleep 5; \
-    done
+RUN GOTOOLCHAIN=local GOBIN=/usr/local/bin go install github.com/bufbuild/buf/cmd/buf@v${BUF_VERSION} \
+    && GOTOOLCHAIN=local GOBIN=/usr/local/bin go install golang.org/x/tools/gopls@v${GOPLS_VERSION} \
+    && GOTOOLCHAIN=local GOBIN=/usr/local/bin go install github.com/go-delve/delve/cmd/dlv@v${DELVE_VERSION} \
+    && GOTOOLCHAIN=local GOBIN=/usr/local/bin go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11 \
+    && GOTOOLCHAIN=local GOBIN=/usr/local/bin go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.1 \
+    && go clean -modcache
 
-ENV PATH="/go/bin:${PATH}"
+ENV BIUCING_DEV_CONTAINER=1 HOME=/home/developer
 ENV GOCACHE=/workspace/.cache/go-build
+ENV GOMODCACHE=/workspace/.cache/go-mod
 ENV GOLANGCI_LINT_CACHE=/workspace/.cache/golangci-lint
-
-CMD ["air", "-c", ".air.toml"]
+RUN mkdir -p /workspace/.cache/go-build /workspace/.cache/go-mod /workspace/.cache/golangci-lint /workspace/bin /workspace/tmp \
+    && chown -R developer:developer /workspace /home/developer
+USER developer
+CMD ["sleep", "infinity"]

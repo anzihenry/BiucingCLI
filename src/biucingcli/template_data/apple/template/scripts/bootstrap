@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-./scripts/setup-xcode
-brew bundle
-mise install
+if [ "${1:-}" != --tools-ready ]; then
+  ./scripts/setup-xcode
+  brew bundle
+  ./scripts/tools install
+  exec ./scripts/tools exec ./scripts/project-lock ./scripts/bootstrap --tools-ready
+fi
+./scripts/doctor --all --sdk-only
+export APPLE_TOOLS_READY=1
 if [ ! -f Dependencies/components.lock.json ]; then
   make components-bootstrap
 fi
 make generate
-./scripts/doctor
