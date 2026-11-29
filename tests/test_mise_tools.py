@@ -68,7 +68,7 @@ esac
                 self.assertIn('make tools-install', result.stderr)
                 result = subprocess.run([script, 'exec'], env=env, capture_output=True)
                 self.assertEqual(result.returncode, 2)
-                result = subprocess.run(['make', 'tools-install'], cwd=project,
+                result = subprocess.run(['make', 'SHELL=/bin/sh', 'tools-install'], cwd=project,
                                         env=env, text=True, capture_output=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn('installed', result.stdout)
