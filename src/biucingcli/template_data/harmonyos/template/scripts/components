@@ -252,7 +252,7 @@ def publish(name, v):
             validate(folder, dep, dv)
             package['dependencies']['@biucing/' + dep] = 'file:' + str(folder / (dep + '.har'))
         write(package_file, package)
-        run(['ohpm', 'install', '--all', '--resolve_conflict_strict'], workspace)
+        run(['ohpm', 'install', '--all', '--resolve_conflict_strict', '--cache', str(ROOT / '.ohpm/cache')], workspace)
         run([os.environ.get('HVIGOR', 'hvigorw'), 'assembleHar', '--mode', 'module', '-p', 'module=' + name + '@default', '--no-daemon'], workspace)
         candidates = list((workspace / name / 'build/default/outputs/default').glob('*.har'))
         if len(candidates) != 1:
@@ -322,7 +322,7 @@ def verify_installed(release=False):
 def install():
     verify()
     # Explicit overrides are part of the generated dependency contract, never SDK source paths.
-    run(['ohpm', 'install', '--all', '--lockfile_stable_order', '--resolve_conflict_strict'])
+    run(['python3', 'scripts/harmony-env', 'install'])
     verify_installed()
 
 
@@ -333,7 +333,11 @@ def main():
     parser.add_argument('value', nargs='?')
     parser.add_argument('--release', action='store_true')
     args = parser.parse_args()
-    if args.action == 'bootstrap':
+    if args.action == 'bootstrap' and LOCK.exists():
+        # An existing consumer lock is authoritative; never republish or relock it.
+        resolve()
+        install()
+    elif args.action == 'bootstrap':
         for name, v in declarations().items():
             if not (REGISTRY / name / v).exists():
                 publish(name, v)

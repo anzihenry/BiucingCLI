@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Resolve one DevEco toolchain for CLI/IDE, preserve dependency locks, clean local outputs."""
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = ROOT / '.biucing/environment.json'
+
+
+def environment():
+    home = Path(os.environ.get('DEVECO_HOME', '/Applications/DevEco-Studio.app')).expanduser().resolve()
+    sdk = Path(os.environ.get('DEVECO_SDK_HOME', str(home / 'Contents/sdk'))).expanduser().resolve()
+    native_sdk = Path(os.environ.get('HOS_SDK_HOME', os.environ.get('OHOS_SDK_HOME', str(sdk / 'default/openharmony')))).expanduser().resolve()
+    for name in ('HOS_SDK_HOME', 'OHOS_SDK_HOME'):
+        if os.environ.get(name) and Path(os.environ[name]).expanduser().resolve() != native_sdk:
+            raise ValueError('HOS_SDK_HOME and OHOS_SDK_HOME disagree.')
+    node = shutil.which('node')
+    if not node:
+        raise ValueError('Node is unavailable. Run make tools-install, then use make.')
+    node = Path(subprocess.check_output([node, '-p', 'process.execPath'], text=True).strip()).resolve()
+    tools = home / 'Contents/tools'
+    paths = [tools / 'ohpm/bin', tools / 'hvigor/bin', native_sdk / 'toolchains', node.parent]
+    for tool in (tools / 'ohpm/bin/ohpm', tools / 'hvigor/bin/hvigorw'):
+        if not tool.is_file():
+            raise ValueError(f'Missing DevEco tool: {tool}. Set DEVECO_HOME to the reviewed installation.')
+    env = dict(os.environ, DEVECO_HOME=str(home), DEVECO_SDK_HOME=str(sdk),
+               HOS_SDK_HOME=str(native_sdk), OHOS_SDK_HOME=str(native_sdk),
+               NODE_HOME=str(node.parent.parent), NODE=str(node),
+               HVIGOR=str(tools / 'hvigor/bin/hvigorw'),
+               HVIGOR_USER_HOME=str(ROOT / '.hvigor/user-home'), OHPM_CACHE=str(ROOT / '.ohpm/cache'),
+               BIUCING_PYTHON=str(Path(sys.executable).resolve()))
+    env['PATH'] = os.pathsep.join(map(str, paths)) + os.pathsep + os.environ.get('PATH', '')
+    return env
+
+
+def setup():
+    env = environment()
+    subprocess.run([sys.executable, str(ROOT / 'scripts/check-toolchain')], cwd=ROOT, env=env, check=True)
+    expected = json.loads((ROOT / 'dependencies/toolchain.json').read_text())
+    config = {'schema': 1, 'root': str(ROOT), 'expected': expected,
+              'env': {key: env[key] for key in ('DEVECO_HOME', 'DEVECO_SDK_HOME', 'HOS_SDK_HOME',
+              'OHOS_SDK_HOME', 'NODE_HOME', 'NODE', 'HVIGOR', 'HVIGOR_USER_HOME', 'OHPM_CACHE', 'BIUCING_PYTHON')},
+              'paths': env['PATH'].split(os.pathsep)[:4]}
+    CONFIG.parent.mkdir(exist_ok=True)
+    CONFIG.write_text(json.dumps(config, indent=2) + '\n')
+    rc = ROOT / '.ohpmrc'
+    lines = rc.read_text().splitlines() if rc.exists() else []
+    lines = [line for line in lines if line.split('=', 1)[0].strip() != 'cache']
+    rc.write_text('\n'.join(lines + ['cache=' + str(ROOT / '.ohpm/cache')]) + '\n')
+    print('Configured local tool paths. In DevEco select Node ' + env['NODE'] + '; reload the project.')
+
+
+def install():
+    # Restore the original lock only after a cancelled installer has stopped.
+    active = [None]
+    def interrupted(signum, _frame):
+        # Never wait inside a signal handler: Popen.wait may hold its waitpid lock.
+        raise SystemExit(128 + signum)
+    previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    lock = ROOT / 'oh-package-lock.json5'
+    before = lock.read_bytes()
+    try:
+        subprocess.run([str(ROOT / 'scripts/verify-supply-chain')], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / 'scripts/components'), 'verify'], cwd=ROOT, check=True)
+        process = subprocess.Popen(['ohpm', 'install', '--all', '--lockfile_stable_order', '--resolve_conflict_strict',
+                                    '--cache', str(ROOT / '.ohpm/cache')], cwd=ROOT, start_new_session=True)
+        active[0] = process
+        code = process.wait()
+        active[0] = None
+        if code:
+            raise subprocess.CalledProcessError(code, process.args)
+        if lock.read_bytes() != before:
+            raise ValueError('ohpm changed oh-package-lock.json5. Review dependency changes explicitly; original restored.')
+        subprocess.run([sys.executable, str(ROOT / 'scripts/components'), 'verify-installed'], cwd=ROOT, check=True)
+    finally:
+        process = active[0]
+        if process is not None and process.poll() is None:
+            try: os.killpg(process.pid, signal.SIGTERM)
+            except PermissionError: process.terminate()
+            try: process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                try: os.killpg(process.pid, signal.SIGKILL)
+                except PermissionError: process.kill()
+                process.wait()
+        if not lock.exists() or lock.read_bytes() != before:
+            lock.write_bytes(before)
+        for sig, handler in previous.items(): signal.signal(sig, handler)
+
+
+def clean():
+    # Metadata and credentials in tool homes survive. Close IDE/builds first.
+    paths = [ROOT / name for name in ('build', 'entry/build', '.biucing/components',
+             '.biucing/sdk-build', '.biucing/core-test', '.biucing/native-test', '.biucing/device-tests',
+             '.hvigor/cache', '.hvigor/dependencyMap', '.hvigor/outputs', '.hvigor/report',
+             '.hvigor/user-home/project_caches', '.ohpm/cache')]
+    paths += list((ROOT / 'components').glob('*/build'))
+    paths += list(ROOT.glob('components/*/.cxx'))
+    for path in paths:
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError('Refusing cleanup outside generated project paths: ' + str(path))
+    for path in paths:
+        if path.is_dir():
+            shutil.rmtree(path)
+    print('Cleaned build outputs; local configuration, signing backups, locks and registry preserved.')
+
+
+def main():
+    os.chdir(ROOT)
+    action = sys.argv[1] if len(sys.argv) > 1 else 'setup'
+    if action == 'exec':
+        if len(sys.argv) < 3:
+            raise ValueError('Usage: harmony-env exec COMMAND [ARGS...]')
+        os.execvpe(sys.argv[2], sys.argv[2:], environment())
+    elif action == 'setup': setup()
+    elif action == 'install': install()
+    elif action == 'clean': clean()
+    else: raise ValueError('Usage: harmony-env exec|setup|install|clean')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit('HarmonyOS environment: ' + str(error))

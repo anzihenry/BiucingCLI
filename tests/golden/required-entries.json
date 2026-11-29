@@ -73,8 +73,12 @@
     ".mise.toml",
     "Makefile",
     "README.md",
+    "entry/src/ohosTest/ets/testrunner/OpenHarmonyTestRunner.ets",
+    "hvigor/environment.ts",
     "scripts",
+    "scripts/device-test",
     "scripts/doctor",
+    "scripts/harmony-env",
     "scripts/tools"
   ],
   "micro-service": [

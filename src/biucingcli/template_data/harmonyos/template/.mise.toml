@@ -1,5 +1,5 @@
 [tools]
-node = "18.20.1"
+node = "24.14.1"
 
 [tasks.bootstrap]
 description = "Run the existing make bootstrap workflow with project tools"

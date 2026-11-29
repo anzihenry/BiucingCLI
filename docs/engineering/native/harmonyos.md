@@ -2,7 +2,7 @@
 title: "HarmonyOS 壳工程与组件架构"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-29
 ---
 
 # HarmonyOS 壳工程与组件架构
@@ -155,8 +155,8 @@ IDE 直接构建与 CLI 使用同一入口。Release 从 hvigor 参数读取 bui
 
 ## 8. 工具链与设备边界
 
-当前固定 SDK 6.1.1.125、hvigor plugin 6.24.4、ohpm 6.1.2.285、Node 18.20.1、
-Native Clang 15.0.4 和 CMake 3.28.2；Python 3.11+ 驱动交付与 DI 工具。
+当前固定 SDK 26.0.0.105、hvigor plugin 6.26.8、ohpm 26.0.0.630、Node 24.14.1、
+Native Clang 15.0.4 和 CMake 3.28.2；Python 3.9+ 驱动交付与 DI 工具。
 兼容/目标 SDK 仍由已有 CLI 参数生成，记录在工具链契约中，壳和 SDK 必须一致。
 修改版本组合后需重新构建和验收，不能仅修改清单来宣布兼容。
 

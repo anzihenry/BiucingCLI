@@ -2,7 +2,7 @@
 title: "HarmonyOS 团队环境标准"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-29
 ---
 
 <a id="harmonyos-team-environment-standard"></a>
@@ -36,7 +36,7 @@ DevEco Studio 提供 IDE/SDK/签名/预览/设备工作流；SDK 提供 ArkTS �
 <a id="environment-and-tool-installation"></a>
 ### 环境与工具安装
 
-zsh 启动环境导出 DevEco/SDK 路径；mise 固定 Node.js；Makefile 提供受支持命令。macOS 建议环境：
+Make 自动解析 DevEco/SDK 路径；mise 固定 Node.js；Makefile 提供受支持命令。需要显式覆盖默认安装路径时，可设置：
 
 ```bash
 export PATH="/Applications/DevEco-Studio.app/Contents/tools/ohpm/bin:/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin:$PATH"
@@ -154,7 +154,7 @@ make open
 <a id="testing-policy"></a>
 ## 测试策略
 
-make test 调用 `hvigorw test --mode module -p module=entry` 执行 ArkTS/Hypium。工程须在 dev 依赖含 @ohos/hypium、在 entry/src/test/List.test.ets 含至少一个 smoke test，并在 bootstrap 未安装 Hypium 时明确失败。
+make test 执行宿主机 C++、Node-API/ArkTS 包装层与 DI 测试。build-device-tests 只构建设备测试 HAP；配置签名并通过 DevEco 安装后，以 HDC_TARGET 显式选择设备执行 make test-device，校验实际 Hypium 结果。
 
 当前发布门槛：生成、bootstrap、doctor、lint、test、build、确认未签名 HAP、artifact-info，提供签名时 release-preflight。
 
@@ -162,3 +162,9 @@ make test 调用 `hvigorw test --mode module -p module=entry` 执行 ArkTS/Hypiu
 ## 签名与发布策略
 
 不提交签名秘密；使用 IDE 设置、本地 local.properties 或 CI 注入。make release 从 local.properties 读取签名，确认 certificate/profile/store 存在，临时在 build-profile.json5 注入 HarmonyOS release 配置，以 buildMode=release 执行 hvigor，结束后恢复原文件。
+
+## 统一项目环境
+
+普通 Make 命令自动激活 mise 并解析 DevEco 工具路径。bootstrap 在安装前检查精确版本，仅在没有组件锁时初始化发布；已有锁按原版本恢复，缺产物直接报错。ide-setup 生成被忽略的本机环境和缓存配置。关闭 DevEco 后通过 make open 启动，使 IDE 继承一致的 Node、SDK 和缓存环境；Hvigor 工程入口检查实际 Node/插件版本，并恢复子进程工具路径。
+
+Hvigor 使用 HVIGOR_USER_HOME；OHPM 使用绝对缓存参数和本地 .ohpmrc。清理前验证全部路径，保留本机配置、签名恢复备份、锁和不可变仓库；Make 构建自动恢复依赖，清理后 IDE 同步前运行 components-restore。工作树保留原始 bundleName，不承诺并行安装隔离。

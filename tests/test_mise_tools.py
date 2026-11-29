@@ -151,6 +151,8 @@ esac
                     required += ['scripts/verify-supply-chain', 'scripts/components']
                 for name in required:
                     (project / name).write_text('#!/bin/sh\n[ "$TOOL_TEST_ACTIVE" = yes ]\n')
+                if case == 'harmonyos':
+                    (project / 'scripts/harmony-env').write_text('#!/bin/sh\nif [ "$1" = exec ]; then shift; exec "$@"; fi\n[ "$TOOL_TEST_ACTIVE" = yes ]\n')
                 for name in ('make', 'ohpm'):
                     path = binaries / name
                     path.write_text('#!/bin/sh\n[ "$TOOL_TEST_ACTIVE" = yes ]\n')

@@ -3528,7 +3528,6 @@
       ],
       "derived_values": {},
       "next_steps": [
-        "make components-bootstrap",
         "make bootstrap",
         "make doctor",
         "make lint",
@@ -3537,9 +3536,9 @@
         "make artifact-info",
         "make verify",
         "make release-preflight",
-        "open -a \"DevEco Studio\" ."
+        "make open"
       ],
-      "template_file_count": 96,
+      "template_file_count": 100,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
@@ -3565,12 +3564,12 @@
     "entries": {
       ".gitignore": {
         "kind": "file",
-        "sha256": "99701088de4024955855ef164c16ebc80e196340e5dd58a5a421e0ec2abe4251",
+        "sha256": "587461c211328c9ede5170a65b5c326f7d8059d93c59beda85996e901afead14",
         "execute_bits": "0o0"
       },
       ".mise.toml": {
         "kind": "file",
-        "sha256": "d34030e1ff201f65f87d6134e2cd3312cc516a47b6bef77a68427e133fde62d5",
+        "sha256": "d68f469634d4265a79993d0b41552a12c51fa1efcf40b869a92c5b8a2f586f05",
         "execute_bits": "0o0"
       },
       "AppScope": {
@@ -3615,12 +3614,12 @@
       },
       "Makefile": {
         "kind": "file",
-        "sha256": "36c1bf0c34547256c22576b6077db5ed2eeda775bfbe5fcdd83f2c59528f41bc",
+        "sha256": "6c2f5840a38885c2da72e72b298554c421203880564eb06a29fbaf7af5b98432",
         "execute_bits": "0o0"
       },
       "README.md": {
         "kind": "file",
-        "sha256": "3f32d129da9ae675be76e4e787eaedda7e40024d0a7e0fefb95d4c30be0b5fec",
+        "sha256": "3f47776f95c5d07ed3fd79f3fe8eb2b550c12d5bf43a4930ba2245c9a7e8a9ba",
         "execute_bits": "0o0"
       },
       "build-profile.json5": {
@@ -3898,7 +3897,7 @@
       },
       "dependencies/toolchain.json": {
         "kind": "file",
-        "sha256": "3c24eff60b3209db492aa2623755c7fc56df3f405fbd13aa88cb3f7615115751",
+        "sha256": "73983dde9d55b5ee5175d0c246cad80dc2e37308cff7c631e65bbbcc4e97ad48",
         "execute_bits": "0o0"
       },
       "docs": {
@@ -4053,6 +4052,14 @@
         "sha256": "48d28061709fddcfd58b914ccfe1e784ace46a7adea604747741854b4fba614a",
         "execute_bits": "0o0"
       },
+      "entry/src/ohosTest/ets/testrunner": {
+        "kind": "directory"
+      },
+      "entry/src/ohosTest/ets/testrunner/OpenHarmonyTestRunner.ets": {
+        "kind": "file",
+        "sha256": "9d9c630f6f6bf4ee1f2a0dad7c11ddfeed529d866808bc7756b573da57139bbd",
+        "execute_bits": "0o0"
+      },
       "entry/src/ohosTest/module.json5": {
         "kind": "file",
         "sha256": "111c25a7ed9d6e5c6b3390322822a0609b155aa29bb7da3b81c3ab55381ad386",
@@ -4069,6 +4076,11 @@
       "hvigor": {
         "kind": "directory"
       },
+      "hvigor/environment.ts": {
+        "kind": "file",
+        "sha256": "52e99c71250df1c52e2bdfc12edfbf50666355d787315d9f525688dca49fe8ab",
+        "execute_bits": "0o0"
+      },
       "hvigor/hvigor-config.json5": {
         "kind": "file",
         "sha256": "875d669a4a58a7cfac802ffdbc6fbf2e5272f98a00831a99c0b3814ebd6d0278",
@@ -4076,12 +4088,12 @@
       },
       "hvigorfile.ts": {
         "kind": "file",
-        "sha256": "ed36c29a10073e9f562e8927dd4c98bb2b2c0898806a461522fcb51c3e20e497",
+        "sha256": "e300577a6b2454f070edf985adfec2aa3900e377acd200616573376edf033c7f",
         "execute_bits": "0o0"
       },
       "oh-package-lock.json5": {
         "kind": "file",
-        "sha256": "e1c1d66e335c61a8b73806a31b932a30a42a193b21fa32f204d091be2a6e483c",
+        "sha256": "873a8f1d886319cf597cfa49d9092119c1935f7cbcafb2e5d104d64eefcfe13c",
         "execute_bits": "0o0"
       },
       "oh-package.json5": {
@@ -4094,22 +4106,27 @@
       },
       "scripts/artifact-info": {
         "kind": "file",
-        "sha256": "8c54e9fb7dd3b59340d5f0ddd834ed6e14b90279830523a68081f0a8fc035910",
+        "sha256": "d2aaab57d2b0d9a0c240a42125bbbc64b3e2d4d7613bdde3bf4cf3e9680164aa",
         "execute_bits": "0o111"
       },
       "scripts/bootstrap": {
         "kind": "file",
-        "sha256": "9a0722787377427d136f79dd26b71a736114075df258ad7ba9f88d6c36f1cbee",
+        "sha256": "b9439b610684242ddb3373e7860513a202f458d6bc210cb15b061ae81faccfcc",
         "execute_bits": "0o100"
       },
       "scripts/check-toolchain": {
         "kind": "file",
-        "sha256": "c8270fc3019e343b70ba96be9c7b03faac24ef534e34ff775003e57c81c2a6ce",
+        "sha256": "3d389e218df82a9ee4db507cc85057b290a18156a270b48b5b6312fedb91ea06",
         "execute_bits": "0o111"
       },
       "scripts/components": {
         "kind": "file",
-        "sha256": "983e03218e3e50e137ec1512d0bfb74553534b4a724ceb0bf9f7f63f4cafd592",
+        "sha256": "ff26ddc159d5940b06924f01d4a37dc8bddbf7528933be185c5689423e9a30fd",
+        "execute_bits": "0o111"
+      },
+      "scripts/device-test": {
+        "kind": "file",
+        "sha256": "11130dcf46f88d9272372606ad0c606f5fc8d82891cd056e8c930512fc6a37e5",
         "execute_bits": "0o111"
       },
       "scripts/di": {
@@ -4119,8 +4136,13 @@
       },
       "scripts/doctor": {
         "kind": "file",
-        "sha256": "fcb4510b4db2b474d7e4037896c445af6b859e34517b4e38f9904eb3a8828efb",
+        "sha256": "f77db5dd7f3f047145e6aedd50104f84d6270951192eabd306cc9036087df01c",
         "execute_bits": "0o100"
+      },
+      "scripts/harmony-env": {
+        "kind": "file",
+        "sha256": "421a3b78db3e2714a717f2998ae9357c1d3e5e95501b1e49810e55fc8f17bb60",
+        "execute_bits": "0o111"
       },
       "scripts/lint": {
         "kind": "file",
@@ -4139,7 +4161,7 @@
       },
       "scripts/test": {
         "kind": "file",
-        "sha256": "f1ec2abc8f7924d027111aeaf577e1ac13d97b8e9a4e987776f1b0a6b53cc281",
+        "sha256": "c4851bc2a6f8840e3a8071568d3a2673f3dc5fbad9924e02e034a792fda24560",
         "execute_bits": "0o111"
       },
       "scripts/test-native": {

@@ -731,7 +731,6 @@
         }
       ],
       "next_steps": [
-        "make components-bootstrap",
         "make bootstrap",
         "make doctor",
         "make lint",
@@ -740,7 +739,7 @@
         "make artifact-info",
         "make verify",
         "make release-preflight",
-        "open -a \"DevEco Studio\" ."
+        "make open"
       ]
     },
     {

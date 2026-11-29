@@ -2,7 +2,7 @@
 title: "HarmonyOS Shell and Component Architecture"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-11-29
 ---
 
 <a id="harmonyos-壳工程与组件架构"></a>
@@ -128,7 +128,7 @@ External registries, authentication, symbol and signing services are not automat
 <a id="8-工具链与设备边界"></a>
 ## 8. Toolchain and Device Boundaries
 
-Pinned: SDK 6.1.1.125, hvigor plugin 6.24.4, ohpm 6.1.2.285, Node 18.20.1, Native Clang 15.0.4, CMake 3.28.2. Python 3.11+ drives delivery/DI. Existing CLI parameters generate compatible/target SDK versions in the toolchain contract; shell and SDK must agree. Version changes require rebuild/acceptance, not a manifest-only compatibility claim.
+Pinned: SDK 26.0.0.105, hvigor plugin 6.26.8, ohpm 26.0.0.630, Node 24.14.1, Native Clang 15.0.4, CMake 3.28.2. Python 3.9+ drives delivery/DI. Existing CLI parameters generate compatible/target SDK versions in the toolchain contract; shell and SDK must agree. Version changes require rebuild/acceptance, not a manifest-only compatibility claim.
 
 This SDK accepts arm64-v8a/x86_64 and rejects armeabi-v7a. Packaging accepts phone/tablet/2in1/wearable/tv declarations; that does not establish every device supports this SDK/API/native library, especially lightweight wearables using another application model. Check OS/API, CPU, capabilities and distribution conditions per product, then perform hardware interaction, focus, crown, window and accessibility acceptance.
 

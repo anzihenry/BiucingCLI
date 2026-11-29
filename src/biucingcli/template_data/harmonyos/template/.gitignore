@@ -31,3 +31,6 @@ components/homefeature/src/main/ets/GeneratedGraph.ets
 entry/src/main/ets/composition/GeneratedGraph.ets
 **/.test/
 **/.cxx/
+
+# Local OHPM cache location; may contain local registry credentials
+.ohpmrc

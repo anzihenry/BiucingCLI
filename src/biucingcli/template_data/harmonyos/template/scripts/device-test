@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Run installed Hypium device tests; transport success alone never means tests passed."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def main():
+    if '--check' not in sys.argv:
+        (ROOT / '.biucing/device-tests/result.json').unlink(missing_ok=True)
+    hdc = shutil.which('hdc')
+    if not hdc:
+        raise ValueError('hdc is missing from the selected SDK toolchains directory.')
+    target = os.environ.get('HDC_TARGET', '')
+    if not target or not re.fullmatch(r'[A-Za-z0-9_.:\-]+', target):
+        raise ValueError('Set HDC_TARGET to an explicit connected device identifier (hdc list targets).')
+    result = subprocess.run([hdc, 'list', 'targets'], capture_output=True, text=True, check=True)
+    if target not in result.stdout.split():
+        raise ValueError(f'Device {target} is not connected or authorized.')
+    if '--check' in sys.argv:
+        print('Selected connected device: ' + target)
+        return
+    timeout = int(os.environ.get('DEVICE_TEST_TIMEOUT', '180'))
+    if not 1 <= timeout <= 3600:
+        raise ValueError('DEVICE_TEST_TIMEOUT must be between 1 and 3600 seconds.')
+    out = ROOT / '.biucing/device-tests'
+    out.mkdir(parents=True, exist_ok=True)
+    report = out / 'result.json'
+    report.unlink(missing_ok=True)
+    command = [hdc, '-t', target, 'shell', 'aa', 'test', '-b', '{{BUNDLE_NAME}}',
+               '-m', '{{HARMONY_MODULE_NAME}}_test', '-s', 'unittest', 'OpenHarmonyTestRunner']
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        output = result.stdout + result.stderr
+    except subprocess.TimeoutExpired as error:
+        (out / 'output.log').write_bytes((error.stdout or b'') + (error.stderr or b''))
+        raise ValueError('Device test timed out; partial log saved in .biucing/device-tests/output.log') from error
+    (out / 'output.log').write_text(output)
+    codes = [int(code) for code in re.findall(r'OHOS_REPORT_STATUS_CODE:\s*(-?\d+)', output)]
+    totals = [int(n) for n in re.findall(r'OHOS_REPORT_STATUS:\s*numtests=(\d+)', output)]
+    total = max(totals, default=0)
+    passed = codes.count(0)
+    success = result.returncode == 0 and total > 0 and passed == total and not any(code < 0 for code in codes)
+    report.write_text(json.dumps({'device': target, 'expected': total, 'passed': passed,
+                                 'success': success, 'scope': 'installed-device-tests'}, indent=2) + '\n')
+    if not success:
+        raise ValueError('Device tests failed or returned incomplete results. See .biucing/device-tests/output.log; '
+                         'install the signed ohosTest HAP with DevEco before retrying.')
+    print(f'Device tests passed: {passed}/{total}; report: {report}')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit('HarmonyOS device tests: ' + str(error))
