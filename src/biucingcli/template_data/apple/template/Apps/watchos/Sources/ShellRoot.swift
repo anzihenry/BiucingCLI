@@ -11,10 +11,12 @@ struct ShellRoot: View {
 
     var body: some View {
         NavigationStack {
-            owner.composition.home.makeView(model: owner.model) { output in
-                switch output {
-                case .showAbout: aboutPresented = true
-                @unknown default: break
+            ScrollView {
+                owner.composition.home.makeView(model: owner.model) { output in
+                    switch output {
+                    case .showAbout: aboutPresented = true
+                    @unknown default: break
+                    }
                 }
             }
             .navigationTitle("{{DISPLAY_NAME_SWIFT}}")
