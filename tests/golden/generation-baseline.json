@@ -4487,7 +4487,7 @@
       },
       "Apps/watchos/Sources/ShellRoot.swift": {
         "kind": "file",
-        "sha256": "c83caba5b177939240b8747f11fe74dac2bba4583a318db4c1f7f19e197dc4b8",
+        "sha256": "ea31e0deda77ade5ba2d94da7daedea018b38194fd603608168f5b82cc316615",
         "execute_bits": "0o0"
       },
       "Apps/watchos/Tests": {
@@ -5058,7 +5058,7 @@
       },
       "Apps/watchos/Sources/ShellRoot.swift": {
         "kind": "file",
-        "sha256": "c83caba5b177939240b8747f11fe74dac2bba4583a318db4c1f7f19e197dc4b8",
+        "sha256": "ea31e0deda77ade5ba2d94da7daedea018b38194fd603608168f5b82cc316615",
         "execute_bits": "0o0"
       },
       "Apps/watchos/Tests": {
@@ -5629,7 +5629,7 @@
       },
       "Apps/watchos/Sources/ShellRoot.swift": {
         "kind": "file",
-        "sha256": "c83caba5b177939240b8747f11fe74dac2bba4583a318db4c1f7f19e197dc4b8",
+        "sha256": "ea31e0deda77ade5ba2d94da7daedea018b38194fd603608168f5b82cc316615",
         "execute_bits": "0o0"
       },
       "Apps/watchos/Tests": {
@@ -6200,7 +6200,7 @@
       },
       "Apps/watchos/Sources/ShellRoot.swift": {
         "kind": "file",
-        "sha256": "c83caba5b177939240b8747f11fe74dac2bba4583a318db4c1f7f19e197dc4b8",
+        "sha256": "ea31e0deda77ade5ba2d94da7daedea018b38194fd603608168f5b82cc316615",
         "execute_bits": "0o0"
       },
       "Apps/watchos/Tests": {
