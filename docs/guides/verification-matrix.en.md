@@ -2,7 +2,7 @@
 title: "BiucingCLI Verification Matrix"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-12-01
 ---
 
 # BiucingCLI Verification Matrix
@@ -146,6 +146,8 @@ The current repo-level automated baseline includes:
 - worktree metadata and Makefile command-surface coverage for every shipped starter.
 
 The `0.7.0` release additionally records fresh `real-build` evidence for all three native templates in [0.7.0-release-prep.md](../releases/0.7.0/validation.en.md). This is workstation-specific proof and does not claim that store credentials or external distribution accounts were exercised.
+
+A 2026-12-01 local revalidation of the 0.11.0 Android starter is recorded in [android-validation.en.md](../initiatives/feature/native-components/android-validation.en.md): three-shell debug builds, unit tests, lint and phone-emulator instrumentation all passed on the workstation.
 
 ## Maintainer Notes
 

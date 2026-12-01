@@ -2,7 +2,7 @@
 title: "Android 共享核心、二进制组件与壳验证"
 status: active
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-12-01
 ---
 
 # Android 共享核心、二进制组件与壳验证
@@ -11,9 +11,9 @@ updated: 2026-10-09
 
 > 专题材料：记录对应阶段的背景、方案或验收；当前使用依据见[文档地图](../../../README.md)。
 
-本轮共同契约变更的新增验证见[实现与验证记录](cross-platform-validation.md)；以下保留原阶段证据，不能自动视为新实现的复测结果。
+本轮共同契约变更的新增验证见[实现与验证记录](cross-platform-validation.md)；以下 2026-09 各节保留原阶段证据，不能自动视为新实现的复测结果，文末 2026-12-01 节为 0.11.0 的本地复验。
 
-更新：2026-09-23。职责与决策见 [Android 架构](../../../engineering/native/android.md)。
+更新：2026-09-23 基线，2026-12-01 新增 0.11.0 本地复验。职责与决策见 [Android 架构](../../../engineering/native/android.md)。
 
 本次在 macOS arm64、JDK 17、Gradle 8.10.2、AGP 8.7.3、Kotlin 2.0.21 环境验证。
 Dagger 2.52 使用 Java annotation processor；NDK 28.2.13676358、CMake 3.22.1
@@ -93,3 +93,30 @@ make test-ui
 新增手表、电视的压缩 Release 已编译，运行证据为 Debug 仪器测试；真机、正式签名与
 商店发布仍未验收。CI 已扩为 phone / Wear / TV 矩阵，本次没有远端 CI 结果；TV 使用
 API 36 x86_64 镜像，因为较旧的 TV x86 镜像不在本模板 ABI 范围内。
+
+<a id="2026-12-01-0110-工具链统一后本地复验"></a>
+## 2026-12-01 0.11.0 工具链统一后本地复验
+
+0.11.0 的 `ac299de`（统一 Android 工具与 IDE 开发环境）改变了设置、平台依赖文件与构建/测试入口；按[验证矩阵](../../../guides/verification-matrix.md)该类变化必须补充 real-build 证据。本节记录同日在全新生成工程上的本地复验。环境：macOS arm64；biucingcli 0.11.0；mise JDK 17.0.2；Gradle 8.10.2 Wrapper；Android SDK（android-35、build-tools 34.0.0、NDK 28.2.13676358、CMake 3.22.1）；无头模拟器 `Biucing_API_35`（Android 15、API 35、arm64-v8a）。
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 环境配置 | `make ide-setup`、`make doctor` | 通过：JDK/SDK/Gradle user home 与供应链校验（Gradle 发行版、wrapper JAR、依赖元数据固定） |
+| 组件初始化 | `make components-bootstrap` | 十个本地 AAR（0.1.0）发布并精确锁定；`:app`/`:wear`/`:tv` 依赖锁写入 |
+| 三壳构建 | `make build-all` | `:app`/`:wear`/`:tv` 的 `assembleDebug` 全部成功（APK 约 12.7/8.4/7.9 MB） |
+| 模拟器仪器测试 | `make test-ui` | 3 项通过、0 失败、0 跳过（约 12 秒）：`BinaryCoreTest` 两项（发布核心与壳工厂、所有者清除与会话隔离）与 `HomeRouteUiTest` 一项（首页 UI） |
+| 单元测试 | `make test` | `AppSmokeTest` 2 项通过（Debug、Release 各一轮） |
+| 静态检查 | `make lint` | 通过 |
+
+全新生成工程按以下入口复现（SDK 已安装固定 NDK/CMake、AVD 已启动）：
+
+```sh
+make ide-setup
+make doctor
+make bootstrap
+make test-ui
+```
+
+本次验证会话的文件沙箱拦截了 mise 状态/shims、`~/.android` 的 debug 键库锁写入与模拟器用户缓存；复验把 `MISE_STATE_DIR`、`ANDROID_USER_HOME` 与模拟器 `HOME`/`ANDROID_AVD_HOME` 指向 /tmp 副本完成，并跳过等效空操作的 `brew bundle`/`mise install`。这些只是验证环境的绕过，不是模板行为，常规工作站按 README 直接运行即可。构建期间 Kotlin daemon 一次启动失败，按回退策略改为进程内编译，结果不受影响。
+
+边界：未运行 Wear/TV 仪器测试（本机仅有手机 AVD；历史轮使用 API 34 Wear 与 API 36 TV 镜像）；未执行 Release/AAB/签名/商店链路；未修改模板源码。小体积证据（仪器/单元测试 XML、lint 报告、APK SHA-256 与摘要）位于 `/tmp/biucing-android-verify-evidence/`，属开发机临时证据，不随模版交付。
