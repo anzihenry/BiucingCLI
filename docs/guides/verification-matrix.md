@@ -2,7 +2,7 @@
 title: "BiucingCLI 验证矩阵"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-12-01
 ---
 
 <a id="biucingcli-verification-matrix"></a>
@@ -135,6 +135,8 @@ make -n 永远是 static，即使命令看似正确也非构建。
 ## 当前证据基线
 
 metadata：前三 Web 模板 real-build-verified，其余四 generated-project-verified。自动覆盖：unittest 渲染、validate、list/info 双形式 golden、set/non-interactive、预览/JSON 清单、worker go test、全部 worktree/Make。0.7.0 [验收](../releases/0.7.0/validation.md)另外记录三原生真实构建，是工作站证据，不声称账户或外分发。
+
+2026-12-01 的 0.11.0 Android 生成工程本地复验见[组件验证](../initiatives/feature/native-components/android-validation.md)：三壳构建、单元测试、lint 与手机模拟器仪器测试在本机全部通过。同日 HarmonyOS 复验见[组件验证](../initiatives/feature/native-components/harmonyos-validation.md)：doctor/宿主测试/未签名 HAP 构建通过，并首次完成本地 DevEco 模拟器设备测试（3/3）与应用前台启动。
 
 <a id="maintainer-notes"></a>
 ## 维护者说明

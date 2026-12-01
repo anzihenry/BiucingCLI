@@ -2,7 +2,7 @@
 title: "更新日志"
 status: current
 owner: project-maintainers
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 <a id="changelog"></a>
@@ -11,6 +11,12 @@ updated: 2026-11-29
 [English](CHANGELOG.en.md)
 
 详细历史记录与发布证据边界见[发布索引](docs/releases/README.md)。
+
+## 0.12.0 - 2026-12-01
+
+- 修复 Apple watchOS 模板小屏滚动问题，并同步更新生成基线。
+- 新增 2026-12-01 native 本地复验记录：Android 0.11.0 生成工程通过三壳构建、单元测试、lint 与手机模拟器仪器测试（3/3）；HarmonyOS 0.11.0 生成工程通过宿主测试、未签名 HAP 构建与本地 DevEco 模拟器设备测试（3/3），应用前台启动通过。
+- 同步更新验证矩阵当前证据基线与组件验证记录（中英双语）。
 
 ## 0.11.0 - 2026-11-29
 

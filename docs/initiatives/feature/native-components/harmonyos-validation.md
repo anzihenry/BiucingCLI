@@ -2,7 +2,7 @@
 title: "HarmonyOS 核心、字节码组件与壳验证"
 status: active
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2026-12-01
 ---
 
 # HarmonyOS 核心、字节码组件与壳验证
@@ -13,7 +13,7 @@ updated: 2026-10-09
 
 本轮共同契约变更的新增验证见[实现与验证记录](cross-platform-validation.md)；以下保留原阶段证据，不能自动视为新实现的复测结果。
 
-更新：2026-09-24。设计与决策见 [HarmonyOS 架构](../../../engineering/native/harmonyos.md)。
+更新：2026-09-24 基线，2026-12-01 新增 0.11.0 本地复验（含模拟器设备执行，见文末）。设计与决策见 [HarmonyOS 架构](../../../engineering/native/harmonyos.md)。
 
 ## 本地环境
 
@@ -79,7 +79,7 @@ hvigorw clean assembleHap --mode module -p module=entry@default -p buildMode=rel
 
 ## 明确未完成的外部验收
 
-- `hdc list targets` 返回空：尚无 HarmonyOS 模拟器或真机运行结果。
+- 真机 `hdc list targets` 仍为空；本地 DevEco 模拟器执行已由 2026-12-01 复验收录（见文末），真机运行结果仍缺。
 - 当前 SDK 明确拒绝 armeabi-v7a；不声明支持该架构或其他应用模型的轻量手表。
 - 手表旋钮/圆屏、电视遥控器焦点、大屏多窗口、无障碍与性能/功耗需产品级验收。
 - 没有使用真实开发者签名、上传市场或配置远端产物/符号服务器。
@@ -88,3 +88,27 @@ hvigorw clean assembleHap --mode module -p module=entry@default -p buildMode=rel
 hvigor 在字节码 HAR 的资源合并阶段会输出同名资源重复声明警告；本次对应同一组件
 资源在 SDK 与生成中间资源表中的重复来源，编译和打包通过。业务组件增加资源后仍需
 检查命名冲突及最终设备显示，不能把本次结果扩展为任意资源组合的兼容保证。
+
+<a id="2026-12-01-0110-工具链统一后本地复验"></a>
+## 2026-12-01 0.11.0 工具链统一后本地复验
+
+0.11.0（`ae24149` 统一本地开发环境与初始化）将工具链对齐到 DevEco 26.0.0.105（Node 24.14.1、Hvigor 插件 6.26.8、ohpm 26.0.0.630）并区分宿主测试、设备测试包构建与设备执行。本节记录同日在全新生成工程上的复验，并首次获得本地模拟器设备执行证据。环境：macOS arm64；biucingcli 0.11.0；DevEco Studio 26.0.0；本地模拟器实例 `Huawei_Phone`（HarmonyOS 5.0.0.150 emulator dev/log 版、API 16、aarch64，无头 `-noWindow` 冷启动，hdc 目标 `127.0.0.1:5555`）。
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 环境检查 | `make doctor` | 通过：工具链与 `dependencies/toolchain.json` 完全一致 |
+| 组件初始化 | `./scripts/components bootstrap` | 字节码 HAR 发布并精确锁定 |
+| 依赖安装 | `./scripts/harmony-env install` | ohpm 精确锁定，含 registry 与完整性校验 |
+| 宿主测试 | `make test` | C++ 核心 1/1；Node-API 桥 int64/取消/关闭/隔离/GC 保活；宿主 ArkTS 与 DI 反例全部通过 |
+| HAP 构建 | `make build` | `assembleHap` 成功，产出 `entry-default-unsigned.hap`（约 2.9MB） |
+| 静态检查 | `make lint` | Lint guard 通过 |
+| 产物指纹 | `make artifact-info` | 未签名 HAP 的 SHA-256 记录于证据目录 |
+| 设备测试包 | `make build-device-tests` | `entry-ohosTest-unsigned.hap` 编译成功 |
+| 模拟器启动 | DevEco `Emulator -start Huawei_Phone -noWindow` | 冷启动完成，hdc 目标 `127.0.0.1:5555` |
+| HAP 安装 | `hdc install`（未签名） | 应用与 ohosTest 包安装成功（dev/log 模拟器版接受未签名包） |
+| 设备执行 | `HDC_TARGET=127.0.0.1:5555 make test-device` | 3 项通过、0 失败：真实二进制调用与 int64 保留、会话隔离与取消/关闭拒绝、窗口模型保留与独立所有者关闭 |
+| 应用启动 | `aa start -a EntryAbility` | 前台运行（FOREGROUND），进程存活 |
+
+设备测试类为 `Published SharedCore on HarmonyOS`，通过生产 Node-API 桥在 ArkTS VM 中执行。验证会话的文件沙箱拦截了 mise 状态、npm 缓存、ohpm `.mtime` 与模拟器用户目录写入；复验用 `MISE_STATE_DIR`、`npm_config_cache`、运行期 `HOME` 指向 /tmp 副本以及模拟器实例路径重写完成，属验证环境绕过，不是模板行为，常规工作站按 README 直接运行。本轮 hvigor 仍输出 `core_description` 同名资源警告，编译与打包通过，与上文 2026-09 记录一致。
+
+边界：模拟器为 5.0.4(16) 开发版，未签名安装仅在该版本可行；真机运行、正式签名、release/AppGallery 交付与 DevEco GUI 同步仍未验收。小体积证据（`result.json`、`output.log`、两个 HAP 的 SHA-256 与摘要）位于 `/tmp/biucing-harmony-verify-evidence/`，属开发机临时证据，不随模版交付。
