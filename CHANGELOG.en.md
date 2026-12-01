@@ -2,7 +2,7 @@
 title: "Changelog"
 status: current
 owner: project-maintainers
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # Changelog
@@ -10,6 +10,12 @@ updated: 2026-11-29
 [中文](CHANGELOG.md) · Translation of the Chinese primary document.
 
 Detailed historical records and publication-evidence limits are listed in the [release index](docs/releases/README.en.md).
+
+## 0.12.0 - 2026-12-01
+
+- Fix Apple watchOS template scrolling on small displays and refresh the generation baseline.
+- Add 2026-12-01 native local revalidation records: the Android 0.11.0 starter passed three-shell builds, unit tests and lint plus phone-emulator instrumentation (3/3); the HarmonyOS 0.11.0 starter passed host tests, an unsigned HAP build and local DevEco emulator device tests (3/3) with a foreground app launch.
+- Synchronize the verification matrix evidence baseline and component validation records in both languages.
 
 ## 0.11.0 - 2026-11-29
 
