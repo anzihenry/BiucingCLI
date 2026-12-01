@@ -147,7 +147,7 @@ The current repo-level automated baseline includes:
 
 The `0.7.0` release additionally records fresh `real-build` evidence for all three native templates in [0.7.0-release-prep.md](../releases/0.7.0/validation.en.md). This is workstation-specific proof and does not claim that store credentials or external distribution accounts were exercised.
 
-A 2026-12-01 local revalidation of the 0.11.0 Android starter is recorded in [android-validation.en.md](../initiatives/feature/native-components/android-validation.en.md): three-shell debug builds, unit tests, lint and phone-emulator instrumentation all passed on the workstation.
+A 2026-12-01 local revalidation of the 0.11.0 Android starter is recorded in [android-validation.en.md](../initiatives/feature/native-components/android-validation.en.md): three-shell debug builds, unit tests, lint and phone-emulator instrumentation all passed on the workstation. The same-day HarmonyOS revalidation is recorded in [harmonyos-validation.en.md](../initiatives/feature/native-components/harmonyos-validation.en.md): doctor, host tests and unsigned HAP build passed, plus the first local DevEco emulator device-test run (3/3) and a foreground app launch.
 
 ## Maintainer Notes
 
