@@ -13,10 +13,10 @@ from biucingcli.variant_declarations import (
 )
 
 
-def _check_root(root: Path, metadata_dir: Path, context: str) -> None:
-    """Reject symlinks in every resource-root component below metadata_dir."""
-    relative = root.relative_to(metadata_dir)
-    current = metadata_dir
+def _check_root(root: Path, trusted_root: Path, context: str) -> None:
+    """Reject symlinks in every resource-root component below its trusted root."""
+    relative = root.relative_to(trusted_root)
+    current = trusted_root
     for component in relative.parts:
         current = current / component
         mode = current.lstat().st_mode
@@ -51,7 +51,11 @@ def resource_context(definition: TemplateDefinition, selected: str | None) -> st
 
 def _select_layers(definition: TemplateDefinition, selected: str | None):
     """Single authority for source layers used by enumeration and fingerprinting."""
-    layers = [("common", definition.template_dir)]
+    shared_root = Path(__file__).resolve().parent / "template_data/_shared"
+    layers = [
+        ("shared", shared_root, shared_root.parent),
+        ("common", definition.template_dir, definition.template_dir.parent),
+    ]
     option = None
     if definition.variants is not None:
         if not isinstance(selected, str) or selected not in definition.variants.options:
@@ -59,7 +63,9 @@ def _select_layers(definition: TemplateDefinition, selected: str | None):
                 f"{definition.name}: invalid resolved value for {definition.variants.selector!r}: {selected!r}"
             )
         option = definition.variants.options[selected]
-        layers.append((selected, definition.template_dir.parent / option.source))
+        layers.append(
+            (selected, definition.template_dir.parent / option.source, definition.template_dir.parent)
+        )
     elif selected is not None:
         raise ValueError(f"{definition.name}: ordinary resources cannot select a variant")
     return tuple(layers), option
@@ -83,8 +89,8 @@ def resolve_resources(definition: TemplateDefinition, values: Mapping[str, str])
     consumed = set()
     overrides = set(option.overrides) if option else set()
     try:
-        for layer, root in layers:
-            _check_root(root, definition.template_dir.parent, context)
+        for layer, root, trusted_root in layers:
+            _check_root(root, trusted_root, context)
             for entry in _entries(root, layer, context):
                 path = entry.output_path
                 key = collision_key(path)
@@ -146,8 +152,8 @@ def resource_fingerprint(definition: TemplateDefinition, resources: ResolvedReso
         else:
             record(None)
         layers, _ = _select_layers(definition, resources.selected_variant)
-        for layer, root in layers:
-            _check_root(root, metadata_dir, context)
+        for layer, root, trusted_root in layers:
+            _check_root(root, trusted_root, context)
             record((layer, stat.S_IMODE(root.stat().st_mode)))
             for entry in _entries(root, layer, context):
                 record(entry)

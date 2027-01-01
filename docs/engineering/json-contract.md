@@ -2,7 +2,7 @@
 title: "JSON 输出契约"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 <a id="json-output-contract"></a>
@@ -22,6 +22,13 @@ updated: 2026-10-09
 既有业务字段位置不变：list 使用 `templates`，info 使用顶层模板详情，成功验证使用 `ok/error_count/errors`，create 使用 `operation/template/resolved_variables/...`。版本标识只在顶层，不在嵌套对象重复。[错误处理](cli-errors.md)规定 stderr 和退出码行为。
 
 `schema_version` 独立于包版本。兼容性新增可以加入字段、新模板或验证器标识而不提升 schema 版本。移除或重命名字段、改变类型或语义、修改封装结构则必须提升版本。消费者应忽略未知字段，检查支持的 schema 版本，不猜测未知验证器语义。`generator_version` 用于诊断和复现，不用于判断 JSON 兼容性。
+
+<a id="engineering-capability-contract"></a>
+## 工程能力契约
+
+`info TEMPLATE --json` 的模板详情包含 `commands`、`workflow_labels`、`validation` 和 `worktree`，与对应 `template.json` 一致。`commands` 是能力名称到实际生成项目命令的对象，例如 `verify` 映射到 `make verify`；`workflow_labels` 是既有工程能力标签，不表示生命周期阶段或执行状态。`validation` 和 `worktree` 复用已有结构，不另建重复字段。
+
+这些字段是供 SDLC SKILL 等消费者发现工程入口的只读能力描述，不触发命令、不管理工作流，也不包含审批或通用编排状态。`commands` 同时出现在 `list --json` 的模板详情中；这是保持 `schema_version` 为 1 的兼容性新增。
 
 <a id="variable-constraints"></a>
 ## 变量约束

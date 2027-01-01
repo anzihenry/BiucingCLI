@@ -221,7 +221,17 @@
         "make test",
         "make test-ui",
         "open -a \"Android Studio\" ."
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     },
     {
       "name": "apple",
@@ -395,7 +405,17 @@
         "make lint",
         "make test",
         "open {{PROJECT_NAME}}.xcworkspace"
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     },
     {
       "name": "frontend",
@@ -533,6 +553,16 @@
           "ssg",
           "ssr"
         ]
+      },
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
       }
     },
     {
@@ -740,7 +770,17 @@
         "make verify",
         "make release-preflight",
         "make open"
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     },
     {
       "name": "micro-service",
@@ -927,7 +967,17 @@
         "./scripts/task dev",
         "./scripts/task verify",
         "./scripts/task image"
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     },
     {
       "name": "web-service",
@@ -1074,7 +1124,17 @@
         "./scripts/task dev",
         "./scripts/task verify",
         "./scripts/task image"
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     },
     {
       "name": "worker",
@@ -1212,7 +1272,17 @@
         "make verify",
         "make docker-build",
         "make docker-run"
-      ]
+      ],
+      "commands": {
+        "bootstrap": "make bootstrap",
+        "doctor": "make doctor",
+        "lint": "make lint",
+        "test": "make test",
+        "verify": "make verify",
+        "build": "make build",
+        "clean": "make clean",
+        "help": "make help"
+      }
     }
   ]
 }

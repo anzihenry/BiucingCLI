@@ -2,7 +2,7 @@
 title: "使用 BiucingCLI"
 status: current
 owner: project-maintainers
-updated: 2026-10-31
+updated: 2027-01-01
 ---
 
 <a id="using-biucingcli"></a>
@@ -13,6 +13,8 @@ updated: 2026-10-31
 BiucingCLI 为希望围绕稳定个人技术栈使用实用、可复用项目起点的独立开发者生成脚手架。
 
 提供七类内置模板；当前边界见[产品范围](../product/overview.md)。
+
+每个生成项目还包含 `AGENTS.md`，从共享资源和模板元数据生成工程命令、验证入口及 worktree/CI 边界。该文件只描述工程事实，不记录 SDLC 阶段或通用 Agent 工作流。
 
 Apple 默认生成 iOS/macOS/watchOS/tvOS 四个薄壳，使用静态组件 SDK、精确依赖锁、SafeDI 2.0.0、共享 C++20 核心。--platform 选择默认操作平台，见[架构与实现](../engineering/native/apple.md)。
 
@@ -68,7 +70,7 @@ core 在 Linux/macOS 无原生 SDK 运行；macOS 工具集成、可选 Android 
 <a id="errors-and-automation"></a>
 ## 错误与自动化
 
-脚本用 --json 禁止提示。成功 JSON 到 stdout，失败 stdout 空，stderr 一个含 schema_version、ok:false、error.code/message 的对象。[错误契约](../engineering/cli-errors.md)规定退出码和示例。所有 JSON 含 schema_version/generator_version；list/info 暴露验证器、choices、有效数值边界；兼容与字段语义见[JSON 契约](../engineering/json-contract.md)。
+脚本用 --json 禁止提示。成功 JSON 到 stdout，失败 stdout 空，stderr 一个含 schema_version、ok:false、error.code/message 的对象。[错误契约](../engineering/cli-errors.md)规定退出码和示例。所有 JSON 含 schema_version/generator_version；list/info 暴露验证器、choices、有效数值边界；`info <template> --json` 还暴露 `commands`、`workflow_labels`、`validation` 和 `worktree`，供 SDLC SKILL 发现工程能力。兼容与字段语义见[JSON 契约](../engineering/json-contract.md)。
 
 <a id="product-direction"></a>
 ## 产品方向

@@ -52,7 +52,7 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 51,
+      "template_file_count": 52,
       "template_top_level_entries": [
         ".devcontainer",
         ".dockerignore",
@@ -60,6 +60,7 @@
         ".gitignore",
         ".prettierignore",
         ".prettierrc.json",
+        "AGENTS.md",
         "Dockerfile",
         "Dockerfile.dev",
         "Dockerfile.dev.full",
@@ -128,6 +129,11 @@
       ".prettierrc.json": {
         "kind": "file",
         "sha256": "2c2edb52d7681f17187550069721e2bd3535b841cbcd503e93a9008cf793f158",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -436,7 +442,7 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 61,
+      "template_file_count": 62,
       "template_top_level_entries": [
         ".devcontainer",
         ".dockerignore",
@@ -444,6 +450,7 @@
         ".gitignore",
         ".prettierignore",
         ".prettierrc.json",
+        "AGENTS.md",
         "Dockerfile",
         "Dockerfile.dev",
         "Dockerfile.dev.full",
@@ -512,6 +519,11 @@
       ".prettierrc.json": {
         "kind": "file",
         "sha256": "2c2edb52d7681f17187550069721e2bd3535b841cbcd503e93a9008cf793f158",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -869,7 +881,7 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 59,
+      "template_file_count": 60,
       "template_top_level_entries": [
         ".devcontainer",
         ".dockerignore",
@@ -877,6 +889,7 @@
         ".gitignore",
         ".prettierignore",
         ".prettierrc.json",
+        "AGENTS.md",
         "Dockerfile",
         "Dockerfile.dev",
         "Dockerfile.dev.full",
@@ -945,6 +958,11 @@
       ".prettierrc.json": {
         "kind": "file",
         "sha256": "2c2edb52d7681f17187550069721e2bd3535b841cbcd503e93a9008cf793f158",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -1305,7 +1323,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 117,
+      "template_file_count": 118,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -1313,6 +1331,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -1394,6 +1413,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "969793f776d129bf1ab867d32b1b285e328c3c7f79e8c705ca9771f18c6ae104",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "43ad911f06415f08730311208c95cdc690150439e37776fb7e2fa187bd9f9f20",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -2126,12 +2150,13 @@
         "make docker-build",
         "make docker-run"
       ],
-      "template_file_count": 28,
+      "template_file_count": 29,
       "template_top_level_entries": [
         ".devcontainer",
         ".dockerignore",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -2182,6 +2207,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "9ce7be2be3f7cc7cc009a15648b7e735e56224a0b0cfe2267900f6c7d62fb4a3",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "eab52eb525ffc3d40856d0fd44d1372a6f5bf9ae627b1da4ec150163e07569fb",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -2423,11 +2453,12 @@
         "make test-ui",
         "open -a \"Android Studio\" ."
       ],
-      "template_file_count": 124,
+      "template_file_count": 125,
       "template_top_level_entries": [
         ".editorconfig",
         ".gitignore",
         ".mise.toml",
+        "AGENTS.md",
         "Brewfile",
         "Gemfile",
         "Gemfile.lock",
@@ -2467,6 +2498,11 @@
       ".mise.toml": {
         "kind": "file",
         "sha256": "136525add34eb0b37e4d9fd0397b6cf0874917ad76bc6d19cab0d21675e20411",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "a37621c2ff5f3736106ff705f132297ad822716de355ffeaa900717d377d0767",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -3538,10 +3574,11 @@
         "make release-preflight",
         "make open"
       ],
-      "template_file_count": 100,
+      "template_file_count": 101,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
+        "AGENTS.md",
         "AppScope",
         "Makefile",
         "README.md",
@@ -3570,6 +3607,11 @@
       ".mise.toml": {
         "kind": "file",
         "sha256": "d68f469634d4265a79993d0b41552a12c51fa1efcf40b869a92c5b8a2f586f05",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "65654566cd0c21ced513512ad828bbd170a2929861f83690785e2845ea4e3fe0",
         "execute_bits": "0o0"
       },
       "AppScope": {
@@ -4335,12 +4377,13 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 68,
+      "template_file_count": 69,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
         ".swiftformat",
         ".swiftlint.yml",
+        "AGENTS.md",
         "Apps",
         "Brewfile",
         "Components",
@@ -4377,6 +4420,11 @@
       ".swiftlint.yml": {
         "kind": "file",
         "sha256": "9cfd182713cb44c5a886671db943912d157546dec72b40c7ffc1c95fae034740",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -4906,12 +4954,13 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 68,
+      "template_file_count": 69,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
         ".swiftformat",
         ".swiftlint.yml",
+        "AGENTS.md",
         "Apps",
         "Brewfile",
         "Components",
@@ -4948,6 +4997,11 @@
       ".swiftlint.yml": {
         "kind": "file",
         "sha256": "9cfd182713cb44c5a886671db943912d157546dec72b40c7ffc1c95fae034740",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -5477,12 +5531,13 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 68,
+      "template_file_count": 69,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
         ".swiftformat",
         ".swiftlint.yml",
+        "AGENTS.md",
         "Apps",
         "Brewfile",
         "Components",
@@ -5519,6 +5574,11 @@
       ".swiftlint.yml": {
         "kind": "file",
         "sha256": "9cfd182713cb44c5a886671db943912d157546dec72b40c7ffc1c95fae034740",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -6048,12 +6108,13 @@
         "make test",
         "open demo.xcworkspace"
       ],
-      "template_file_count": 68,
+      "template_file_count": 69,
       "template_top_level_entries": [
         ".gitignore",
         ".mise.toml",
         ".swiftformat",
         ".swiftlint.yml",
+        "AGENTS.md",
         "Apps",
         "Brewfile",
         "Components",
@@ -6090,6 +6151,11 @@
       ".swiftlint.yml": {
         "kind": "file",
         "sha256": "9cfd182713cb44c5a886671db943912d157546dec72b40c7ffc1c95fae034740",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -6617,7 +6683,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 121,
+      "template_file_count": 122,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -6625,6 +6691,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -6706,6 +6773,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -7498,7 +7570,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 121,
+      "template_file_count": 122,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -7506,6 +7578,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -7587,6 +7660,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -8379,7 +8457,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 121,
+      "template_file_count": 122,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -8387,6 +8465,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -8468,6 +8547,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -9260,7 +9344,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 121,
+      "template_file_count": 122,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -9268,6 +9352,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -9349,6 +9434,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "a3140a740f016b5672b89b1821ffbe5923119ddf109a90692fd11a6b1bc32df0",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -10121,7 +10211,7 @@
         "./scripts/task verify",
         "./scripts/task image"
       ],
-      "template_file_count": 117,
+      "template_file_count": 118,
       "template_top_level_entries": [
         ".air.toml",
         ".devcontainer",
@@ -10129,6 +10219,7 @@
         ".github",
         ".gitignore",
         ".vscode",
+        "AGENTS.md",
         "Brewfile",
         "Dockerfile",
         "Dockerfile.dev",
@@ -10210,6 +10301,11 @@
       ".vscode/tasks.json": {
         "kind": "file",
         "sha256": "969793f776d129bf1ab867d32b1b285e328c3c7f79e8c705ca9771f18c6ae104",
+        "execute_bits": "0o0"
+      },
+      "AGENTS.md": {
+        "kind": "file",
+        "sha256": "43ad911f06415f08730311208c95cdc690150439e37776fb7e2fa187bd9f9f20",
         "execute_bits": "0o0"
       },
       "Brewfile": {

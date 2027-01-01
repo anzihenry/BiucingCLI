@@ -21,6 +21,7 @@ from biucingcli.catalog import load_template
 from biucingcli.variables import resolve_variables_detailed, validate_resolved_variables
 from biucingcli.template_rules.registry import derive_template_values
 from biucingcli.rendering import render_text
+from biucingcli.engineering_guide import render_engineering_guide
 
 
 def default_display_name(project_name: str) -> str:
@@ -153,7 +154,10 @@ def publish_resources(
                 except UnicodeDecodeError:
                     continue
                 destination.chmod(entry.mode | stat.S_IWUSR)
-                destination.write_text(render_text(content, values, definition), encoding="utf-8")
+                rendered = render_text(content, values, definition)
+                if entry.layer == "shared" and entry.output_path == "AGENTS.md":
+                    rendered = render_engineering_guide(rendered, definition)
+                destination.write_text(rendered, encoding="utf-8")
                 executable = destination.name == "gradlew" or "scripts" in destination.relative_to(rendered_dir).parts
                 destination.chmod(entry.mode | (stat.S_IXUSR if executable else 0))
         # Keep directories writable until children are populated.

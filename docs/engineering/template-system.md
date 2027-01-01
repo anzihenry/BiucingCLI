@@ -2,7 +2,7 @@
 title: "模板系统"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 <a id="template-system"></a>
@@ -178,6 +178,13 @@ Android 清单引用 `@string/app_name`。前端标题断言比较字面字符�
 - `make help`：打印通用命令摘要。
 
 `commands` 必须将各名称精确映射为 `make <name>`。目标必须存在于模板 Makefile 并声明 `.PHONY`。模板可增加平台命令，通用契约保持一致。
+
+<a id="generated-engineering-guide"></a>
+### 生成工程指南
+
+所有模板从包内 `_shared/AGENTS.md` 共享资源和各自元数据生成根目录 `AGENTS.md`。共享资源进入统一资源清单、校验和指纹，预览计数与实际文件一致；模板族不得维护分叉副本。指南列出实际 `commands`、必需验证入口、worktree 支持和清理/诊断命令、CI 边界、未覆盖范围及验证文档位置。
+
+指南只记录工程事实，供开发者和 SDLC SKILL 发现标准，不包含 SDLC 阶段、审批或通用 Agent 工作流编排。
 
 <a id="variable-validators"></a>
 ### 变量校验器
