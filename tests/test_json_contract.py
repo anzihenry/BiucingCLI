@@ -47,6 +47,11 @@ class JSONContractTests(unittest.TestCase):
         for definition in load_templates():
             _, info = self.invoke("info", definition.name)
             self.assertEqual(info["variables"], by_name[definition.name]["variables"])
+            self.assertEqual(info["commands"], definition.commands)
+            self.assertEqual(info["commands"], by_name[definition.name]["commands"])
+            self.assertEqual(info["workflow_labels"], definition.workflow_labels)
+            self.assertEqual(info["validation"], definition.validation.to_dict())
+            self.assertEqual(info["worktree"], definition.worktree.to_dict())
             for variable, metadata in zip(definition.variables, info["variables"], strict=True):
                 self.assertEqual(metadata["name"], variable.name)
                 self.assertEqual(metadata["validator"], variable.validator)

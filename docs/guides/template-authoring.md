@@ -2,7 +2,7 @@
 title: "添加内置模板"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 <a id="adding-a-built-in-template"></a>
@@ -52,6 +52,8 @@ updated: 2026-10-09
 create/preview 先验证元数据，再解析输入，在任何写入前检查所选有效资源的必需目录项、Make 命令和占位符。完整 `validate` 检查每个声明变体。生成保留二进制和空目录，文本只渲染一次，恢复权限位，并根据项目相对路径给予文本脚本/gradlew 所有者执行权限。只读文本仅在暂存中临时可写，源权限不变。
 
 计划包含源/元数据指纹。准备到发布间源有变化时，重新构建计划，不重试旧计划。它检查一致性，不是文件系统快照或并发锁。兼容 `render_template` 入口以已解析值使用相同检查和发布器，不应用默认值、提示或派生。刻意兼容变化见[统一生成记录](../initiatives/refactor/unified-generation/validation.md)。
+
+根目录 `AGENTS.md` 由 `_shared/AGENTS.md` 和模板元数据自动生成，同样进入资源清单和指纹。不要在具体模板或变体中添加另一份工程指南；只通过模板 `commands`、验证和 worktree 元数据调整其项目特定内容。共享指南不得加入 SDLC 阶段、审批或通用 Agent 工作流。
 
 <a id="variables-contexts-and-bindings"></a>
 ## 变量、上下文与绑定

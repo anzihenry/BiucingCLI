@@ -2,7 +2,7 @@
 title: "Template System"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 # Template System
@@ -241,6 +241,13 @@ Every generated project exposes the same portable entrypoints through Make:
 - `make help`: print the common command summary.
 
 The `commands` object must map each name to exactly `make <name>`. Each target must exist in the template Makefile and be declared `.PHONY`. Templates may expose additional platform-specific commands without changing this common contract.
+
+<a id="generated-engineering-guide"></a>
+### Generated engineering guide
+
+Every template generates a root `AGENTS.md` from the packaged `_shared/AGENTS.md` resource and its own metadata. The shared resource participates in the common inventory, validation and fingerprint, keeping preview counts aligned with actual files; template families must not maintain divergent copies. The guide lists actual `commands`, required verification entry points, worktree support and cleanup/diagnostic commands, CI boundaries, exclusions and verification documentation locations.
+
+The guide records engineering facts for developers and SDLC SKILL consumers. It contains no SDLC stages, approvals or generic Agent workflow orchestration.
 
 ### Variable Validators
 

@@ -2,7 +2,7 @@
 title: "JSON output contract"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 # JSON output contract
@@ -34,6 +34,13 @@ or changing the envelope requires a schema version bump. Consumers should ignore
 unknown fields, check supported schema versions, and not guess the semantics of
 an unknown validator. `generator_version` is for diagnostics and reproduction,
 not for determining JSON compatibility.
+
+<a id="engineering-capability-contract"></a>
+## Engineering capability contract
+
+The template details returned by `info TEMPLATE --json` include `commands`, `workflow_labels`, `validation` and `worktree`, matching the corresponding `template.json`. `commands` maps capability names to actual generated-project commands, such as `verify` to `make verify`. `workflow_labels` contains existing engineering capability labels, not lifecycle stages or execution state. `validation` and `worktree` retain their existing structures rather than introducing duplicate fields.
+
+These fields are read-only capability descriptions for consumers such as SDLC SKILLs. They do not invoke commands, manage workflows, or contain approvals or generic orchestration state. `commands` also appears in template details from `list --json`; this additive change retains `schema_version` 1.
 
 ## Variable constraints
 

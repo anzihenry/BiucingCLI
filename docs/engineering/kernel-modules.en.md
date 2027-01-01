@@ -2,7 +2,7 @@
 title: "Kernel modules and unified generation"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 # Kernel modules and unified generation
@@ -11,13 +11,13 @@ updated: 2026-10-09
 
 The current CLI owns parsing, terminal policy, command dispatch and error-to-exit
 mapping. `presentation.py` owns text/JSON results and schema/generator versions;
-`generation.py` owns planning/execution; supporting modules own models, catalog,
+`generation.py` owns planning/execution; `engineering_guide.py` populates the shared engineering guide using template metadata only; other supporting modules own models, catalog,
 variable resolution, declarations, rendering and built-in template rules. The [extraction history](../initiatives/refactor/generation-kernel/plan.en.md) records the original stages and compatibility decisions.
 
 ## Current generation boundary
 
-All templates now use one resource-plan/publisher pipeline. `resources.py` selects
-common-only or common-plus-variant layers, applies strict path/type checks and
+All templates now use one resource-plan/publisher pipeline. `resources.py` combines
+the packaged shared engineering guide with common-only or common-plus-variant layers, applies strict path/type checks and
 fingerprints the selected sources. `validation.py` checks effective required files,
 Make targets and placeholders. `generation.py` creates typed plans and executes
 one staging/render/permission-restoration/publication/cleanup implementation.

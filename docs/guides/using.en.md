@@ -2,7 +2,7 @@
 title: "Using BiucingCLI"
 status: current
 owner: project-maintainers
-updated: 2026-10-31
+updated: 2027-01-01
 ---
 
 # Using BiucingCLI
@@ -12,6 +12,8 @@ updated: 2026-10-31
 BiucingCLI is a scaffold generator for independent developers who want practical, reusable project starters built around a stable personal stack.
 
 BiucingCLI generates project skeletons from seven built-in templates. See [product scope](../product/overview.en.md) for the current boundaries.
+
+Each generated project also includes `AGENTS.md`, rendered from a shared resource and template metadata with engineering commands, verification entry points and worktree/CI boundaries. It contains engineering facts only, not SDLC stages or generic Agent workflows.
 
 Apple generates four thin shells for iOS, macOS, watchOS and tvOS, using static component SDKs, exact dependency locks, SafeDI 2.0.0 and the shared C++20 core. `--platform` selects the default operational platform. See the [architecture and implementation record](../engineering/native/apple.en.md).
 
@@ -90,6 +92,8 @@ object to stderr with `schema_version`, `ok: false`, and `error.code/message`.
 See [the CLI error contract](../engineering/cli-errors.en.md) for exit codes and examples.
 All JSON results include `schema_version` and `generator_version`; list/info
 also expose each variable's validator, choices, and effective numeric bounds.
+`info <template> --json` additionally exposes `commands`, `workflow_labels`,
+`validation` and `worktree` for engineering capability discovery by SDLC SKILLs.
 See [the JSON contract](../engineering/json-contract.en.md) for compatibility and field semantics.
 
 ## Product Direction

@@ -196,6 +196,7 @@ class TemplateDefinition:
             "worktree": self.worktree.to_dict(),
             "operating_assumptions": self.operating_assumptions,
             "workflow_labels": self.workflow_labels,
+            "commands": dict(self.commands),
             "variables": [variable.to_dict() for variable in self.variables],
             "next_steps": self.next_steps,
             **({"variants": self.variant_summary()} if self.variants else {}),

@@ -105,13 +105,16 @@ class ResourceTests(ResourceFixture, unittest.TestCase):
         self.assertEqual(first, resolve_resources(definition, {"rendering": "csr"}))
         paths = [item.output_path for item in first.entries]
         self.assertEqual(paths, sorted(paths))
-        self.assertEqual(paths, [".hidden", "client.txt", "empty", "scripts", "scripts/doctor"])
+        self.assertEqual(
+            paths, [".hidden", "AGENTS.md", "client.txt", "empty", "scripts", "scripts/doctor"]
+        )
         by_path = {item.output_path: item for item in first.entries}
         self.assertEqual(by_path[".hidden"].source.read_bytes(), b"\x00\xff\r\n")
         self.assertEqual(by_path["scripts/doctor"].source.read_bytes(), b"{{PROJECT_NAME}}\n")
         self.assertEqual(by_path["scripts/doctor"].mode, 0o751)
         self.assertEqual(by_path["empty"].kind, "directory")
         self.assertEqual(by_path["client.txt"].layer, "csr")
+        self.assertEqual(by_path["AGENTS.md"].layer, "shared")
         self.assertEqual(before, sorted(p.relative_to(self.home).as_posix() for p in self.home.rglob("*")))
         with self.assertRaises(FrozenInstanceError):
             first.entries[0].mode = 0

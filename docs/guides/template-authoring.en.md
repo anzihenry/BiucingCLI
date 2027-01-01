@@ -2,7 +2,7 @@
 title: "Adding a built-in template"
 status: current
 owner: project-maintainers
-updated: 2026-10-09
+updated: 2027-01-01
 ---
 
 # Adding a built-in template
@@ -76,6 +76,8 @@ consistency check, not a filesystem snapshot or concurrency lock. The compatibil
 `render_template` entrypoint uses the same checks/publisher with already resolved
 values; it does not apply defaults, prompts or derivations. See the
 [unified generation record](../initiatives/refactor/unified-generation/validation.en.md) for deliberate compatibility changes.
+
+The root `AGENTS.md` is generated automatically from `_shared/AGENTS.md` and template metadata, and participates in the same inventory and fingerprint. Do not add another engineering guide to a template or variant; use the template's `commands`, validation and worktree metadata for project-specific content. The shared guide must not acquire SDLC stages, approvals or generic Agent workflows.
 
 ## Variables, contexts and bindings
 

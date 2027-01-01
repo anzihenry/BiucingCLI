@@ -2,7 +2,7 @@
 title: "BiucingCLI"
 status: current
 owner: project-maintainers
-updated: 2026-10-31
+updated: 2027-01-01
 ---
 
 # BiucingCLI
@@ -10,6 +10,8 @@ updated: 2026-10-31
 [中文](README.md) · Translation of the Chinese primary document.
 
 BiucingCLI is a project scaffold generator for independent developers, providing seven reusable starters around a consistent technical stack.
+
+It is also an engineering initialization and standards entry point for SDLC SKILL consumers: generated projects include an `AGENTS.md` rendered from template metadata, and `biucing info <template> --json` exposes the same engineering capabilities. BiucingCLI does not own SDLC stage state or generic workflow orchestration.
 
 The current source version is **0.12.0**. Source versions, historical acceptance and formal publication are separate records; see the [Release record index](docs/releases/README.en.md).
 

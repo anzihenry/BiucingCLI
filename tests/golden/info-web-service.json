@@ -145,5 +145,15 @@
     "./scripts/task dev",
     "./scripts/task verify",
     "./scripts/task image"
-  ]
+  ],
+  "commands": {
+    "bootstrap": "make bootstrap",
+    "doctor": "make doctor",
+    "lint": "make lint",
+    "test": "make test",
+    "verify": "make verify",
+    "build": "make build",
+    "clean": "make clean",
+    "help": "make help"
+  }
 }
