@@ -56,6 +56,16 @@ class EngineeringGuideTests(unittest.TestCase):
                 guides.append(generated)
         self.assertEqual(len(set(guides)), len(guides))
 
+    def test_command_table_is_aligned_for_markdown_formatters(self):
+        definition = load_template("frontend")
+        template = (templates_root() / "_shared/AGENTS.md").read_text(encoding="utf-8")
+        lines = render_engineering_guide(template, definition).splitlines()
+        start = lines.index("## Available commands") + 2
+        end = lines.index("", start)
+        table = lines[start:end]
+        self.assertTrue(all(len(line) == len(table[0]) for line in table))
+        self.assertEqual(table[1], "| ----------- | ---------------- |")
+
     def test_no_template_family_owns_a_divergent_guide_copy(self):
         root = templates_root()
         self.assertTrue((root / "_shared/AGENTS.md").is_file())

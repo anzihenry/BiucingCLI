@@ -133,7 +133,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
+        "sha256": "6d7ffa48fb19200f8617543221218d441b251ca932be1d7c0b83e88eeab20226",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -523,7 +523,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
+        "sha256": "6d7ffa48fb19200f8617543221218d441b251ca932be1d7c0b83e88eeab20226",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -962,7 +962,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "07bb84ad98ae4e4f6469e02e82ad445d4e8e72a069c8dd732526ed4853455dc7",
+        "sha256": "6d7ffa48fb19200f8617543221218d441b251ca932be1d7c0b83e88eeab20226",
         "execute_bits": "0o0"
       },
       "Dockerfile": {
@@ -1417,7 +1417,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "43ad911f06415f08730311208c95cdc690150439e37776fb7e2fa187bd9f9f20",
+        "sha256": "0f8bf44b6d899e240b4b19080884eda5f93e4d8f45eec710a681fd83b561a0e0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -2211,7 +2211,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "eab52eb525ffc3d40856d0fd44d1372a6f5bf9ae627b1da4ec150163e07569fb",
+        "sha256": "3b460f50f25469d61bdd81945733feb42abc2db0b931cb626e92f19566c82f04",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -2502,7 +2502,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "a37621c2ff5f3736106ff705f132297ad822716de355ffeaa900717d377d0767",
+        "sha256": "08bf5f7aec0fc6ef2be7de02db1033f9229f10d7050babe2c1a8c22fc953a8ab",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -3611,7 +3611,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "65654566cd0c21ced513512ad828bbd170a2929861f83690785e2845ea4e3fe0",
+        "sha256": "a420e3b780d2f197ec907d25f2f40e31616285274188826d1772fddbc6625f14",
         "execute_bits": "0o0"
       },
       "AppScope": {
@@ -4424,7 +4424,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
+        "sha256": "044ecbcfae38392051164500280efb0ba9410b8ecd36b2d0267391f955204263",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -5001,7 +5001,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
+        "sha256": "044ecbcfae38392051164500280efb0ba9410b8ecd36b2d0267391f955204263",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -5578,7 +5578,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
+        "sha256": "044ecbcfae38392051164500280efb0ba9410b8ecd36b2d0267391f955204263",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -6155,7 +6155,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "222b599e93301f3acc106575eb238159494bcbaf2fda862c80ba9b34b918fa20",
+        "sha256": "044ecbcfae38392051164500280efb0ba9410b8ecd36b2d0267391f955204263",
         "execute_bits": "0o0"
       },
       "Apps": {
@@ -6777,7 +6777,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
+        "sha256": "a50c89e1721a47d220a918a5059ec07b70e3fe498edb7537a997c83c6f6bf7ac",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -7664,7 +7664,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
+        "sha256": "a50c89e1721a47d220a918a5059ec07b70e3fe498edb7537a997c83c6f6bf7ac",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -8551,7 +8551,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
+        "sha256": "a50c89e1721a47d220a918a5059ec07b70e3fe498edb7537a997c83c6f6bf7ac",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -9438,7 +9438,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "3ef5eb6d6e65711a3c703109ebf532837fb86721b2e1f6694d1f078024e04018",
+        "sha256": "a50c89e1721a47d220a918a5059ec07b70e3fe498edb7537a997c83c6f6bf7ac",
         "execute_bits": "0o0"
       },
       "Brewfile": {
@@ -10305,7 +10305,7 @@
       },
       "AGENTS.md": {
         "kind": "file",
-        "sha256": "43ad911f06415f08730311208c95cdc690150439e37776fb7e2fa187bd9f9f20",
+        "sha256": "0f8bf44b6d899e240b4b19080884eda5f93e4d8f45eec710a681fd83b561a0e0",
         "execute_bits": "0o0"
       },
       "Brewfile": {
